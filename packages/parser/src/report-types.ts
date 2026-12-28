@@ -11,6 +11,8 @@
  * - `inexactInteger`: a number cannot hold the integer. See `inexactIntegers`.
  * - `unknownEncoding`: there is no such encoding. It is guessed.
  *
+ * - `unexpectedAttributes`: `isAttributes` says no. The record is left out.
+ *
  * Of a `.shp`:
  *
  * - `wrongVersion`: the header has another version than 1000.
@@ -28,6 +30,11 @@
  * - `duplicateField`: two fields have the same name. The second gets another.
  * - `unknownField`: a field has a type that is not read. It is left out.
  * - `invalidValue`: a value is not of the type of its field. It is `null`.
+ *
+ * Of both together:
+ *
+ * - `missingAttributes`: there are fewer rows than shapes. They are `null`.
+ * - `missingShape`: there are fewer shapes than rows. They are `null`.
  */
 export type ReportReason =
   | "wrongFormat"
@@ -36,6 +43,7 @@ export type ReportReason =
   | "cutOff"
   | "inexactInteger"
   | "unknownEncoding"
+  | "unexpectedAttributes"
   | "wrongVersion"
   | "wrongLength"
   | "otherType"
@@ -45,7 +53,9 @@ export type ReportReason =
   | "guessedEncoding"
   | "duplicateField"
   | "unknownField"
-  | "invalidValue";
+  | "invalidValue"
+  | "missingAttributes"
+  | "missingShape";
 
 /** Something in a file that is not as it should be. */
 export interface ShapefileReport {
@@ -53,6 +63,8 @@ export interface ShapefileReport {
   readonly reason: ReportReason | (string & {});
   /** Which file of the set it is about, by its extension: `"shp"` or `"dbf"`. */
   readonly file: string;
+  /** The path of the file, when it was one of several. */
+  readonly path?: string;
   /** The number of the record, from 1. Left out for the file as a whole. */
   readonly record?: number;
   /** Where the record, or the file, begins, in bytes. */
