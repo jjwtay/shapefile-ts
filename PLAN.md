@@ -1,6 +1,6 @@
 # Plan
 
-Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 to 5 are done: shapefiles are read, whole or in part, also from zips, written, and converted to and from GeoJSON. The [decisions](#decisions) are at the end.
+Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 to 6 are done: shapefiles are read, whole or in part, also from zips, written, and converted to and from GeoJSON. What is left is their metadata. The [decisions](#decisions) are at the end.
 
 ## Recommendation
 
@@ -200,7 +200,7 @@ Milestones 1 to 3 make 0.1.0.
    - Done when a small box of a large file reads only a small part of its bytes, and gives the features that GDAL gives.
 5. **Writing.** (Done.) The whole set, zips, and from GeoJSON.
    - Done when GDAL reads each type without a warning, and what is read, written and read again is the same.
-6. **The rest of the binary files.** Memos, FoxPro, `.sbn`, writing `.qix`, and the WKT of the `.prj`.
+6. **The rest of the binary files.** (Done.) Memos, FoxPro, `.sbn`, writing `.qix`, and the WKT of the `.prj`.
    - Done when each has a real file as a test. What none can be found for is left out.
 7. **Metadata of ArcGIS and FGDC.**
    - Done when ten real documents of each are read and written back with nothing dropped.
@@ -213,7 +213,7 @@ After milestone 4, a plugin `@map-worker/shapefile` can draw large files in [map
 
 - **`@rodeo.build/shapefile` moves quickly.** It was compared again on December 28, 2026, before 0.1.0, and was still at 0.2.0. It is compared again before each milestone. If it has all of this by then, building on it is the better choice.
 - **Another repository to maintain,** with one more copy of the shared tooling, and one more library to check for each release of `xmlez`.
-- **`.sbn` is only known from the work of others.** It can be left out without loss: `.qix` or the boxes of the records do the same.
+- **`.sbn` is only known from the work of others.** One that does not fit what is known is not used, and `.qix` or the boxes of the records do the same.
 
 ## Decisions
 

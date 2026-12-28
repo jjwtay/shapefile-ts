@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 import { BOXES, INDEXED } from "./fixtures/boxes.ts";
+import { KNOWN_CODES, OTHER_CODES } from "./fixtures/crs.ts";
 import { GDAL_IMAGE } from "./fixtures/image.ts";
 import { SOURCES } from "./fixtures/sources.ts";
 import { csvOf, TABLES, TYPES } from "./fixtures/tables.ts";
@@ -21,6 +22,7 @@ import { csvOf, TABLES, TYPES } from "./fixtures/tables.ts";
 const SHAPES = fileURLToPath(new URL("../packages/parser/tests/fixtures/gdal/", import.meta.url));
 const DBF = fileURLToPath(new URL("../packages/parser/tests/fixtures/dbf/", import.meta.url));
 const PART = fileURLToPath(new URL("../packages/parser/tests/fixtures/part/", import.meta.url));
+const WKT = fileURLToPath(new URL("../packages/parser/tests/fixtures/", import.meta.url));
 const ZIPS = fileURLToPath(new URL("../packages/zip-adapter-testing/fixtures/", import.meta.url));
 
 const zips = globSync("*.zip", { cwd: ZIPS }).map((file) => path.basename(file, ".zip"));
@@ -39,6 +41,12 @@ const COMMANDS = [
     `ogrinfo indexed/${name}.shp -sql "CREATE SPATIAL INDEX ON ${name}" > /dev/null`,
     `mv indexed/${name}.qix .`,
   ]),
+  ...KNOWN_CODES.map((code) => `gdalsrsinfo --single-line -o wkt_esri EPSG:${code} >> known.txt`),
+  ...["wkt1", "wkt2"].flatMap((format) =>
+    OTHER_CODES.map(
+      (code) => `gdalsrsinfo --single-line -o ${format} EPSG:${code} >> crs-other.txt`,
+    ),
+  ),
   // The numbers of GDAL begin with 0.
   ...BOXES.map(
     ({ name, box }, i) =>
@@ -86,6 +94,18 @@ try {
   await keep(
     PART,
     INDEXED.map((name) => `${name}.qix`),
+  );
+  const linesOf = async (file: string): Promise<string[]> =>
+    (await readFile(path.join(work, file), "utf8")).split("\n").filter((line) => line !== "");
+  const known = await linesOf("known.txt");
+  if (known.length !== KNOWN_CODES.length) {
+    throw new Error(`GDAL knows ${known.length} of ${KNOWN_CODES.length} coordinate systems`);
+  }
+  const pairs = KNOWN_CODES.map((code, i) => [code, known[i]]);
+  await writeFile(path.join(WKT, "crs.json"), `${JSON.stringify(pairs)}\n`);
+  await writeFile(
+    path.join(WKT, "crs-other.txt"),
+    `${(await linesOf("crs-other.txt")).join("\n")}\n`,
   );
   const answers = await Promise.all(
     BOXES.map(async ({ name, box }, i) => {

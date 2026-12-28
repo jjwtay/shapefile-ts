@@ -5,7 +5,9 @@ import { guessingDecoder, namedDecoder } from "./choose-decoder.js";
 import { type PlacedField, readFields, readLayout } from "./dbf-header.js";
 import { readPieces } from "./pieces.js";
 import { rangeOf } from "./range.js";
-import { fieldOf, rowReader } from "./read-dbf.js";
+import { blockOf } from "./dbf-value.js";
+import { memoReader } from "./memo.js";
+import { checkMemos, fieldOf, isMemo, rowReader } from "./read-dbf.js";
 import { attempt, reporter } from "./reporter.js";
 
 /** The rows of a `.dbf` that is read in parts. */
@@ -36,11 +38,11 @@ function chosen(
 
 /** Opens a `.dbf`. Reads only its header. */
 export async function openTable(
-  source: RangeSource,
+  sources: { readonly dbf: RangeSource; readonly dbt?: RangeSource; readonly fpt?: RangeSource },
   cpg: Uint8Array | undefined,
   options: OpenShapefileOptions & AttributeOptions,
 ): Promise<OpenTable> {
-  const read = rangeOf(source);
+  const read = rangeOf(sources.dbf);
   const file = reporter(options, "dbf", 0);
   const start = await read(0, 32, null);
   const headerBytes = start.length < 32 ? 0 : viewOf(start).getUint16(8, true);
@@ -60,7 +62,25 @@ export async function openTable(
     );
   const fields = chosen(readFields(header, layout, decoder, file), options.fields);
   const used = fields.filter(({ isRead }) => isRead);
-  const readRow = rowReader(used, decoder, options);
+  const memoFields = used.filter(isMemo);
+  const memoSource = sources.fpt ?? sources.dbt;
+  const readMemos =
+    memoSource === undefined || memoFields.length === 0
+      ? undefined
+      : memoReader(rangeOf(memoSource), sources.fpt === undefined ? "dbt" : "fpt", layout.version);
+  checkMemos(used, memoSource !== undefined, file);
+  const readWithoutMemos = rowReader(used, decoder, options);
+  /** How rows are read, once the memos that they need are there. */
+  const rowReaderFor = async (rows: readonly Uint8Array[], signal: Signal | null) => {
+    if (readMemos === undefined) {
+      return readWithoutMemos;
+    }
+    const blocks = rows
+      .filter((bytes) => bytes.length === rowBytes)
+      .flatMap((bytes) => memoFields.map((field) => blockOf(field, bytes, 0)));
+    const known = blocks.filter((block) => block !== undefined).filter((block) => block > 0);
+    return rowReader(used, decoder, options, await readMemos(known, signal));
+  };
   const empty: Attributes = Object.fromEntries(used.map(({ name }) => [name, null]));
   return {
     count,
@@ -74,6 +94,7 @@ export async function openTable(
       }));
       let i = 0;
       for await (const group of readPieces(read, pieces, signal)) {
+        const readRow = await rowReaderFor(group, signal);
         for (const bytes of group) {
           const number = numbers[i] ?? 0;
           const offset = pieces[i]?.offset ?? 0;

@@ -13,7 +13,9 @@ export interface DbfField {
   readonly name: string;
   /**
    * The type as the file has it: `C` for text, `N` and `F` for numbers, `D` for
-   * dates and `L` for booleans. Fields of other types are not read yet.
+   * dates, `L` for booleans and `M` for memos. Tables of FoxPro also have `I`, `B`
+   * and `Y` for numbers, `T` for a date with a time, and `V` for text. Fields of
+   * other types are not read.
    */
   readonly type: string;
   /** How many bytes each value has. */
@@ -52,7 +54,8 @@ export interface AttributeOptions extends ErrorOptions {
    * 9007199254740991. `"error"` is an error, and `"round"` takes the nearest
    * number. With `"bigint"` and `"text"`, all values of a field that is wide
    * enough for such integers are that: a field with more than 15 digits and no
-   * decimals.
+   * decimals. Amounts of money of FoxPro are text with `"text"`, and numbers with
+   * `"bigint"`.
    *
    * @defaultValue `"error"`
    */
@@ -70,4 +73,8 @@ export interface AttributeOptions extends ErrorOptions {
 export interface ReadDbfOptions extends AttributeOptions {
   /** The content of the `.cpg`, which names the encoding. */
   readonly cpg?: string | Uint8Array | ArrayBufferLike;
+  /** The content of the `.dbt`, with the memos of a table of dBase. */
+  readonly dbt?: Uint8Array | ArrayBufferLike;
+  /** The content of the `.fpt`, with the memos of a table of FoxPro. */
+  readonly fpt?: Uint8Array | ArrayBufferLike;
 }

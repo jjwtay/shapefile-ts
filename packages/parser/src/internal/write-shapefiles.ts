@@ -5,7 +5,7 @@ import { onFailure, reportWithPath } from "./with-paths.js";
 import { writeShapefile } from "./write-shapefile.js";
 
 /** The files that are written, in the order in which they are in the zip. */
-const WRITTEN = ["shp", "shx", "dbf", "cpg", "prj"] as const;
+const WRITTEN = ["shp", "shx", "dbf", "cpg", "prj", "qix"] as const;
 /** Files that say where the records of another file are. */
 const INDEX = /\.(?:qix|sbn|sbx|idx|ind|fbn|fbx|ain|aih|atx|ixs|mxs)$/i;
 
@@ -30,6 +30,9 @@ async function filesOf(
   }
   const taken = new Set(Array.from(paths.values(), (file) => file.path.toLowerCase()));
   for (const file of shapefile.files ?? []) {
+    if (options.qix === true && /\.qix$/i.test(file.path)) {
+      continue; // There is a new one.
+    }
     if (INDEX.test(file.path)) {
       options.onReport?.({
         reason: "leftOutIndex",

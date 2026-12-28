@@ -56,17 +56,27 @@ function lookAtText(
   bytes: Uint8Array,
   layout: DbfLayout,
   rowCount: number,
+  memos: Iterable<Uint8Array>,
 ): { readonly isAscii: boolean; readonly isUtf8: boolean } {
   let isAscii = true;
-  for (const [start, end, limit] of textsOf(bytes, layout, rowCount)) {
+  /** Whether text can be UTF-8. */
+  const look = (text: Uint8Array, start: number, end: number, limit: number): boolean => {
     for (let at = start; at < end; at += 1) {
-      if ((bytes[at] ?? 0) >= 0x80) {
+      if ((text[at] ?? 0) >= 0x80) {
         isAscii = false;
-        if (!isUtf8Text(bytes, at, end, limit)) {
-          return { isAscii, isUtf8: false };
-        }
-        break;
+        return isUtf8Text(text, at, end, limit);
       }
+    }
+    return true;
+  };
+  for (const [start, end, limit] of textsOf(bytes, layout, rowCount)) {
+    if (!look(bytes, start, end, limit)) {
+      return { isAscii, isUtf8: false };
+    }
+  }
+  for (const memo of memos) {
+    if (!look(memo, 0, memo.length, memo.length)) {
+      return { isAscii, isUtf8: false };
     }
   }
   return { isAscii, isUtf8: true };
@@ -106,19 +116,20 @@ export function guessingDecoder(onGuess: () => void): Decoder {
   };
 }
 
-/** Finds the encoding of the text. */
+/** Finds the encoding of the text. `memos` gives those of the table. */
 export function chooseDecoder(
   bytes: Uint8Array,
   layout: DbfLayout,
   rowCount: number,
   options: ReadDbfOptions,
+  memos: () => Iterable<Uint8Array>,
   to: Reporter,
 ): Decoder {
   const named = attempt(options, () => namedDecoder(options, layout.language, to));
   if (named !== undefined) {
     return named;
   }
-  const { isAscii, isUtf8 } = lookAtText(bytes, layout, rowCount);
+  const { isAscii, isUtf8 } = lookAtText(bytes, layout, rowCount, memos());
   const name = isUtf8 ? UTF8 : FALLBACK;
   if (!isAscii) {
     to.report("guessedEncoding", `Nothing says which encoding the text has. It is read as ${name}`);

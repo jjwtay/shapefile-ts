@@ -64,7 +64,7 @@ function* upTo(count: number): Generator<number> {
  * as from a server that answers range requests. A zip has to be unpacked first.
  *
  * @param sources - Where the files are read from. With a `.shx`, records are found
- * without reading those before them. With a `.qix`, those in a box are too.
+ * without reading those before them. With a `.qix` or an `.sbn`, those in a box are too.
  * @param options - What `readShapefile` takes, and which fields to read.
  * @returns The shapefile, with functions that read its records.
  * @throws A {@link ShapefileError} when a file is not of its kind, and what a
@@ -101,7 +101,8 @@ export async function openShapefile<A extends Attributes>(
     readSmall(sources.prj),
     shp === undefined ? undefined : openShapes({ ...sources, shp }, options),
   ]);
-  const openRows = async () => (dbf === undefined ? undefined : openTable(dbf, cpg, options));
+  const openRows = async () =>
+    dbf === undefined ? undefined : openTable({ ...sources, dbf }, cpg, options);
   const table = shapes === undefined ? await openRows() : await attemptAsync(options, openRows);
   if (shapes !== undefined && table !== undefined) {
     compareCounts(shapes.count, table.count, options);

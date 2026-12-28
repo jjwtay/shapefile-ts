@@ -34,6 +34,8 @@ It is `private`. The change that implements it removes that and its override in 
 
 `tests/fixtures/part/` has the `.qix` files that GDAL made, and which records it finds in some boxes.
 
+`tests/fixtures/crs.json` has the WKT of the coordinate systems that `wktOfEpsg` knows, as GDAL writes it. The files in `dbase/` and `sbn/` are of others, since no program here can make them: `tests/fixtures/README.md` has where they are from, and their licenses.
+
 Files that break the rules are made by the tests, with `packages/parser/tests/support/build-shp.ts`.
 
 ## Releasing

@@ -73,7 +73,7 @@ describe("the fields", () => {
     const reports: ShapefileReport[] = [];
     const file = dbf(
       [
-        ["MEMO", "M", 10],
+        ["MEMO", "G", 10],
         ["A", "C", 1],
       ],
       [["1", "x"]],

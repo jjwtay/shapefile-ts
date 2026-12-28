@@ -142,6 +142,8 @@ export function readShapefile<A extends Attributes>(
   const dbfOptions: ReadDbfOptions = {
     ...options,
     ...(files.cpg !== undefined && { cpg: files.cpg }),
+    ...(files.dbt !== undefined && { dbt: files.dbt }),
+    ...(files.fpt !== undefined && { fpt: files.fpt }),
   };
   const read = () => (dbf === undefined ? undefined : readTable(dbf, dbfOptions));
   const table = shp === undefined ? read() : attempt(options, read);

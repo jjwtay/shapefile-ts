@@ -1,11 +1,12 @@
 import type { ShapefileInput, WriteShapefileOptions, WrittenShapefile } from "../write-types.js";
 import { encodeText } from "./text.js";
 import { writeDbf } from "./write-dbf.js";
+import { writeQix } from "./write-qix.js";
 import { writeShp } from "./write-shp.js";
 
 /**
- * Writes the files of a shapefile: `.shp`, `.shx`, `.dbf`, `.cpg`, and the `.prj` when
- * there is one. {@link writeShapefiles} puts them into a zip.
+ * Writes the files of a shapefile: `.shp`, `.shx`, `.dbf`, `.cpg`, the `.prj` when
+ * there is one, and a `.qix` with the option `qix`. {@link writeShapefiles} puts them into a zip.
  *
  * @param shapefile - The records, and what is known about their kind and fields. What
  * `readShapefile` gives can be written as it is.
@@ -33,13 +34,19 @@ export function writeShapefile(
   const records = [...shapefile.records];
   const shapes = records.map(({ shape = null }) => shape);
   const hasShapes = type !== null || shapes.some((shape) => shape !== null);
-  const written = hasShapes ? writeShp(shapes, { ...options, type }) : {};
+  const written = hasShapes ? writeShp(shapes, { ...options, type }) : undefined;
   const { dbf, cpg, renamed } = writeDbf(
     { records, ...(fields !== undefined && { fields }) },
     options,
   );
   return {
-    files: { ...written, dbf, cpg, ...(prj !== undefined && { prj: encodeText(prj) }) },
+    files: {
+      ...written,
+      dbf,
+      cpg,
+      ...(prj !== undefined && { prj: encodeText(prj) }),
+      ...(options.qix === true && written !== undefined && { qix: writeQix(written.shp) }),
+    },
     renamed,
   };
 }

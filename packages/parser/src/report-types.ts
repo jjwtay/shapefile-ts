@@ -16,7 +16,7 @@
  *
  * - `missingIndex`: there is no `.shx`. It is made again from the `.shp`.
  * - `wrongIndex`: the `.shx` does not fit the `.shp`, and is made again, or the
- *   `.qix` does not fit, and is not used.
+ *   `.qix` or the `.sbn` does not fit, and is not used.
  * - `wrongVersion`: the header has another version than 1000.
  * - `wrongLength`: the header states another length than the file has. Of a
  *   `.dbf`: it states fewer rows, and only these are read.
@@ -31,7 +31,9 @@
  * - `guessedEncoding`: nothing says which encoding the text has.
  * - `duplicateField`: two fields have the same name. The second gets another.
  * - `unknownField`: a field has a type that is not read. It is left out.
- * - `invalidValue`: a value is not of the type of its field. It is `null`.
+ * - `invalidValue`: a value is not of the type of its field, or a memo is not in
+ *   its file, or not text. It is `null`.
+ * - `missingMemos`: there is no `.dbt` or `.fpt`. The memos are `null`.
  *
  * Of both together:
  *
@@ -77,6 +79,7 @@ export type ReportReason =
   | "duplicateField"
   | "unknownField"
   | "invalidValue"
+  | "missingMemos"
   | "missingAttributes"
   | "missingShape"
   | "doesNotFit"
