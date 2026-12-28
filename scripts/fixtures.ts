@@ -14,12 +14,10 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 import { BOXES, INDEXED } from "./fixtures/boxes.ts";
+import { GDAL_IMAGE } from "./fixtures/image.ts";
 import { SOURCES } from "./fixtures/sources.ts";
 import { csvOf, TABLES, TYPES } from "./fixtures/tables.ts";
 
-/** GDAL 3.13.4. */
-const IMAGE =
-  "ghcr.io/osgeo/gdal@sha256:5a17c490fec60341b8c560265e0df28328bee270f1e545cd751c305cf4204c18";
 const SHAPES = fileURLToPath(new URL("../packages/parser/tests/fixtures/gdal/", import.meta.url));
 const DBF = fileURLToPath(new URL("../packages/parser/tests/fixtures/dbf/", import.meta.url));
 const PART = fileURLToPath(new URL("../packages/parser/tests/fixtures/part/", import.meta.url));
@@ -68,7 +66,9 @@ try {
   const user = `${process.getuid?.() ?? 0}:${process.getgid?.() ?? 0}`;
   const run = ["run", "--rm", "--network", "none", "--user", user, "-v", `${work}:/work`];
   const script = ["set -e", "mkdir indexed", ...COMMANDS].join("\n");
-  execFileSync("docker", [...run, "-w", "/work", IMAGE, "sh", "-c", script], { stdio: "inherit" });
+  execFileSync("docker", [...run, "-w", "/work", GDAL_IMAGE, "sh", "-c", script], {
+    stdio: "inherit",
+  });
   const keep = async (directory: string, files: readonly string[]): Promise<void> => {
     await mkdir(directory, { recursive: true });
     for (const file of files) {

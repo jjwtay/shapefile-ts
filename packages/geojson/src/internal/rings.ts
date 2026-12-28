@@ -3,7 +3,7 @@ import type { Position } from "geojson";
 import type { Tell } from "./positions.js";
 
 /** The area within a ring, positive when it is counterclockwise. */
-function areaOf(ring: readonly Position[]): number {
+export function areaOf(ring: readonly Position[]): number {
   const [x0 = 0, y0 = 0] = ring[0] ?? [];
   let twice = 0;
   for (let i = 1; i < ring.length; i += 1) {

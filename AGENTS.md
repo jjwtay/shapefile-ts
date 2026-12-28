@@ -160,7 +160,8 @@ Before considering any task complete, verify that all of the following pass clea
 4. Type-checking (`tsc --noEmit` / `npm run typecheck`) passes with 0 type errors across all packages.
 5. `npm test` passes with 100% of new and existing tests green.
 6. `npm run test:browser` passes in Chromium, Firefox and WebKit. `npm run test:browser:docker` does the same where they cannot be installed.
-7. `npm run build` succeeds cleanly for every package under `packages/*`.
-8. All `README.md` files (the root `README.md` and each `packages/*/README.md`) are updated to reflect any changes to packages, public APIs, CLI options, behavior, or examples.
-9. The documentation is rebuilt: `npm run docs:build` succeeds (every public export has a doc comment, and there are no dead links), and the guides in `docs/guide/` reflect any changes.
-10. A change that affects a published package (its API, behavior or generated output) has a changeset: run `npm run changeset` and commit the file it writes under `.changeset/`.
+7. `npm run test:gdal` passes when a change affects what is written.
+8. `npm run build` succeeds cleanly for every package under `packages/*`.
+9. All `README.md` files (the root `README.md` and each `packages/*/README.md`) are updated to reflect any changes to packages, public APIs, CLI options, behavior, or examples.
+10. The documentation is rebuilt: `npm run docs:build` succeeds (every public export has a doc comment, and there are no dead links), and the guides in `docs/guide/` reflect any changes.
+11. A change that affects a published package (its API, behavior or generated output) has a changeset: run `npm run changeset` and commit the file it writes under `.changeset/`.

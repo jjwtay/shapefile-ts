@@ -10,7 +10,6 @@
  * - `cutOff`: the file ends within a record. The records before it are given.
  * - `inexactInteger`: a number cannot hold the integer. See `inexactIntegers`.
  * - `unknownEncoding`: there is no such encoding. It is guessed.
- *
  * - `unexpectedAttributes`: `isAttributes` says no. The record is left out.
  *
  * Of a `.shp`:
@@ -38,6 +37,25 @@
  *
  * - `missingAttributes`: there are fewer rows than shapes. They are `null`.
  * - `missingShape`: there are fewer shapes than rows. They are `null`.
+ *
+ * When writing, these are errors:
+ *
+ * - `otherType`, `invalidRecord`, `notANumber`: the shape cannot be in the file.
+ * - `invalidValue`, `doesNotFit`: the value cannot be in its field. A `number` that
+ *   is not finite is `null` in a field without a type, which is only reported.
+ * - `tooLarge`: a file would have more than 2 GB, or more fields than it can have.
+ *   Always thrown.
+ *
+ * And these are not:
+ *
+ * - `missingZ`: other shapes have Z, and this one has not. It gets 0.
+ * - `tooShort`: a line has fewer than two positions, or a ring fewer than four.
+ * - `renamedField`: the name was too long, or there was one already.
+ * - `mixedField`: the values are of several types. They are written as text.
+ * - `addedField`: there are no attributes. A table needs a field, so it gets `FID`.
+ * - `cutText`: the text is longer than its field.
+ * - `roundedNumber`: the number has more digits than its field.
+ * - `leftOutIndex`: the file is an index of what was read, and would not fit.
  */
 export type ReportReason =
   | "wrongFormat"
@@ -60,7 +78,17 @@ export type ReportReason =
   | "unknownField"
   | "invalidValue"
   | "missingAttributes"
-  | "missingShape";
+  | "missingShape"
+  | "doesNotFit"
+  | "tooLarge"
+  | "missingZ"
+  | "tooShort"
+  | "renamedField"
+  | "mixedField"
+  | "addedField"
+  | "cutText"
+  | "roundedNumber"
+  | "leftOutIndex";
 
 /** Something in a file that is not as it should be. */
 export interface ShapefileReport {

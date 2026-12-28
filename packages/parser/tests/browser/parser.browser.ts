@@ -2,7 +2,13 @@
 import { fflateAdapter } from "@shapefile-ts/zip-adapter-fflate";
 import { expect, it } from "vitest";
 
-import { openShapefile, openShapefiles, readDbf, readShapefiles } from "../../src/index.js";
+import {
+  openShapefile,
+  openShapefiles,
+  readDbf,
+  readShapefiles,
+  writeShapefiles,
+} from "../../src/index.js";
 import { TABLES } from "../../../../scripts/fixtures/tables.js";
 import { httpRange } from "../support/http-range.js";
 import { all } from "../support/counted.js";
@@ -24,6 +30,13 @@ it("reads a zip", async () => {
   });
   expect(places?.records).toHaveLength(243);
   expect(places?.records[0]?.attributes["name"]).toBe("Vatican City");
+});
+
+it("writes a zip of what it read", async () => {
+  const zip = fflateAdapter;
+  const read = await readShapefiles(await bytesOf(`/ranges/${NAME}.zip`), { zip });
+  const [again] = await readShapefiles(await writeShapefiles(read, { zip }), { zip });
+  expect(again?.records).toEqual(read[0]?.records);
 });
 
 it("reads parts of files that were dropped on the page", async () => {

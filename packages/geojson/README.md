@@ -1,6 +1,6 @@
 # @shapefile-ts/geojson
 
-Converts shapefiles that [`@shapefile-ts/parser`](../parser) reads to GeoJSON, as [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946) describes it. Converting back comes with writing: see the [plan](../../PLAN.md#milestones).
+Converts shapefiles that [`@shapefile-ts/parser`](../parser) reads to GeoJSON, as [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946) describes it, and [GeoJSON to shapefiles](#from-geojson).
 
 ```sh
 npm install @shapefile-ts/parser @shapefile-ts/geojson
@@ -47,3 +47,25 @@ A `.prj` in degrees can have another datum than WGS 84, such as NAD83 in the fil
 - **Records that are marked as deleted are left out.**
 - **Positions that are not numbers, lines of one position and rings of two** are left out, and reported.
 - **Polygons that cross the antimeridian are not cut.** RFC 7946 recommends it.
+
+## From GeoJSON
+
+`fromGeoJson` takes a `FeatureCollection`, a feature or a geometry, and gives what `writeShapefiles` writes:
+
+```ts
+import { fromGeoJson } from "@shapefile-ts/geojson";
+import { writeShapefiles } from "@shapefile-ts/parser";
+import { fflateAdapter } from "@shapefile-ts/zip-adapter-fflate";
+
+const shapefiles = fromGeoJson(geojson, { path: "cities" });
+const bytes = await writeShapefiles(shapefiles, { zip: fflateAdapter });
+```
+
+- **A shapefile has one kind of shapes.** Mixed GeoJSON becomes one for each: `cities_point`, `cities_multipoint`, `cities_polyline` and `cities_polygon`. Features without a geometry are in the first.
+- **A `GeometryCollection`** becomes a record for each member, all with the same attributes.
+- **The `.prj` says WGS 84,** as RFC 7946 does. Set `prj` when the positions are in another system, or when you convert them with the option `project` of `writeShapefiles`.
+- **The `id` of a feature** is left out, unless `idField` names a field for it.
+- **Lists and objects** in the properties are written as JSON text.
+- **Rings** can wind in any way.
+
+`onReport` tells about each of these. How the attributes become fields, and that names have at most 10 bytes, is [in the parser](../parser#fields).
