@@ -6,7 +6,7 @@ import { browserFiles } from "./packages/parser/tests/browser-files.ts";
 /** The tests that need a real browser: `npm run test:browser`. */
 export default defineConfig({
   plugins: [browserFiles()],
-  optimizeDeps: { include: ["fflate"] },
+  optimizeDeps: { include: ["fflate", "@xmlez/adapter-sax", "@xmlez/adapter-domparser"] },
   resolve: {
     // As in vitest.config.ts: workspace packages are read from their sources.
     conditions: ["@shapefile-ts/source"],

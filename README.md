@@ -2,7 +2,7 @@
 
 Shapefiles for TypeScript, in browsers, workers and Node.js.
 
-Shapefiles are read, whole or only a part of a large one, also from zips, written, and converted to and from GeoJSON. The [plan](PLAN.md) has what comes and in which order.
+Shapefiles are read, whole or only a part of a large one, also from zips, written, and converted to and from GeoJSON. Their metadata is read and written too. The [plan](PLAN.md) has what comes and in which order.
 
 ```sh
 npm install @shapefile-ts/parser @shapefile-ts/geojson @shapefile-ts/zip-adapter-fflate
@@ -25,7 +25,7 @@ for (const shapefile of shapefiles) {
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | [`@shapefile-ts/parser`](packages/parser)                           | Reads and writes shapefiles, whole or in part: the shapes, attributes and coordinate system. |
 | [`@shapefile-ts/geojson`](packages/geojson)                         | Converts shapefiles of @shapefile-ts/parser to GeoJSON, and GeoJSON to shapefiles.           |
-| [`@shapefile-ts/metadata`](packages/metadata)                       | Reads and writes the XML metadata of shapefiles, such as .shp.xml. It does nothing yet.      |
+| [`@shapefile-ts/metadata`](packages/metadata)                       | Reads and writes the XML metadata of shapefiles, such as .shp.xml.                           |
 | [`@shapefile-ts/zip-adapter-fflate`](packages/zip-adapter-fflate)   | Zip adapter for @shapefile-ts/parser backed by fflate: reads and writes zipped shapefiles.   |
 | [`@shapefile-ts/zip-adapter-jszip`](packages/zip-adapter-jszip)     | Zip adapter for @shapefile-ts/parser backed by JSZip: reads and writes zipped shapefiles.    |
 | [`@shapefile-ts/zip-adapter-unzipit`](packages/zip-adapter-unzipit) | Zip adapter for @shapefile-ts/parser backed by unzipit: reads zipped shapefiles.             |

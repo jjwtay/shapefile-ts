@@ -23,6 +23,7 @@ describe("API_PACKAGES", () => {
     expect(API_PACKAGES.map((entry) => entry.name)).toEqual([
       "@shapefile-ts/parser",
       "@shapefile-ts/geojson",
+      "@shapefile-ts/metadata",
       "@shapefile-ts/zip-adapter-fflate",
       "@shapefile-ts/zip-adapter-jszip",
       "@shapefile-ts/zip-adapter-unzipit",

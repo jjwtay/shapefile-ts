@@ -23,7 +23,7 @@ for (const shapefile of shapefiles) {
 | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | [`@shapefile-ts/parser`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/parser)                           | Reads and writes shapefiles, whole or in part: the shapes, attributes and coordinate system. |
 | [`@shapefile-ts/geojson`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/geojson)                         | Converts shapefiles of @shapefile-ts/parser to GeoJSON, and GeoJSON to shapefiles.           |
-| [`@shapefile-ts/metadata`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/metadata)                       | Reads and writes the XML metadata of shapefiles, such as .shp.xml. It does nothing yet.      |
+| [`@shapefile-ts/metadata`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/metadata)                       | Reads and writes the XML metadata of shapefiles, such as .shp.xml.                           |
 | [`@shapefile-ts/zip-adapter-fflate`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/zip-adapter-fflate)   | Zip adapter for @shapefile-ts/parser backed by fflate: reads and writes zipped shapefiles.   |
 | [`@shapefile-ts/zip-adapter-jszip`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/zip-adapter-jszip)     | Zip adapter for @shapefile-ts/parser backed by JSZip: reads and writes zipped shapefiles.    |
 | [`@shapefile-ts/zip-adapter-unzipit`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/zip-adapter-unzipit) | Zip adapter for @shapefile-ts/parser backed by unzipit: reads zipped shapefiles.             |

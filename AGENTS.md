@@ -19,7 +19,7 @@ A package that does nothing yet is `private`. The change that implements it remo
 - **Formatter:** `oxfmt`
 - **Test Runner:** Vitest (with type-level tests via `expectTypeOf`), in real browsers for what differs there (`tests/browser/*.browser.ts`)
 - **Bundler / Compiler:** `tsc` (per-package `tsconfig.build.json`)
-- **Code Generation:** `@xmlez/xsd-codegen` (types from XSD) and `@xmlez/xml-docs` (parsers from types), run by `npm run generate`. Only for `packages/metadata`, so milestone 7 of the plan adds the script, `generate:check` and `schemas/`
+- **Code Generation:** `@xmlez/xsd-codegen` (types from XSD) and `@xmlez/xml-docs` (parsers from types), run by `npm run generate`. Only for `packages/metadata`
 
 ## Repository Structure
 
@@ -52,7 +52,7 @@ A package that does nothing yet is `private`. The change that implements it remo
 - **All Packages in `packages/*`:** Every workspace package must reside inside `packages/*`. Do not place source packages at the repository root.
 - **Few, Cohesive Packages:** Keep cohesive modules together inside the package they belong to rather than fragmenting features across new packages unless explicitly requested.
 - **Small Files:** Each hand-written file holds a single idea or feature, or a small group of related ones. Split a file that grows beyond that.
-- **Generated Code:** Everything under `packages/metadata/src/generated/` is written by `npm run generate` and committed: from `schemas/`, or from types written by hand for the format of ArcGIS, which has no schema. A schema whose license does not allow a copy is downloaded, checked against a pinned hash and cached in `node_modules/.cache/`. Never edit generated code by hand; change `scripts/generate/`, the schemas or the types and regenerate. `npm run generate:check` fails when it is out of date. Generated modules are exempt from `oxfmt`, `oxlint` and the doc-comment rule.
+- **Generated Code:** Everything under `packages/metadata/src/generated/` is written by `npm run generate` and committed: from `schemas/`, or from types written by hand for the format of ArcGIS, which has no schema. `scripts/generate/lenient-schema.ts` changes the schema first, so that real documents fit. A schema whose license does not allow a copy would be downloaded and checked against a pinned hash, as in `kml-ts`. Never edit generated code by hand; change `scripts/generate/`, the schemas or the types and regenerate. `npm run generate:check` fails when it is out of date. Generated modules are exempt from `oxfmt`, `oxlint` and the doc-comment rule.
 - **Public Entry Points:** Re-export all public APIs explicitly from each package's `src/index.ts` and avoid deep relative imports across package boundaries.
 - **No Circular Dependencies:** Prevent circular imports both within a package's `src/` and between packages in `packages/*`.
 
@@ -116,10 +116,10 @@ npm test
 # Run tests in watch mode during TDD
 npm run test:watch
 
-# Regenerate the types and parsers from the schemas (from milestone 7)
+# Regenerate the types and parsers from the schemas
 npm run generate
 
-# Check that the generated modules are up to date (from milestone 7)
+# Check that the generated modules are up to date
 npm run generate:check
 
 # Make the fixtures of GDAL again (needs Docker)
@@ -154,7 +154,7 @@ npm run changeset
 
 Before considering any task complete, verify that all of the following pass cleanly across `packages/*`:
 
-1. From milestone 7, `npm run generate:check` reports every generated module up to date.
+1. `npm run generate:check` reports every generated module up to date.
 2. `npx oxfmt --check` passes with no unformatted files.
 3. `npx oxlint` passes with 0 errors and 0 warnings.
 4. Type-checking (`tsc --noEmit` / `npm run typecheck`) passes with 0 type errors across all packages.

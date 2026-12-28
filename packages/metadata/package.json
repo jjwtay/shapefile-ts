@@ -1,7 +1,6 @@
 {
   "name": "@shapefile-ts/metadata",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.4.0",
   "description": "Reads and writes the XML metadata of shapefiles, such as .shp.xml.",
   "keywords": [
     "fgdc",
@@ -31,6 +30,16 @@
       "@shapefile-ts/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./arcgis": {
+      "@shapefile-ts/source": "./src/arcgis.ts",
+      "types": "./dist/arcgis.d.ts",
+      "import": "./dist/arcgis.js"
+    },
+    "./fgdc": {
+      "@shapefile-ts/source": "./src/fgdc.ts",
+      "types": "./dist/fgdc.d.ts",
+      "import": "./dist/fgdc.js"
     }
   },
   "publishConfig": {
@@ -38,9 +47,12 @@
   },
   "scripts": {
     "build": "tsc -b tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tests/browser/tsconfig.json",
     "prepack": "node ../../scripts/source-condition.ts strip",
     "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "dependencies": {
+    "@xmlez/adapter": ">=0.18.0 <1.0.0"
   },
   "engines": {
     "node": ">=20"
