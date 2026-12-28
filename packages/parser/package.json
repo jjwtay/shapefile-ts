@@ -31,6 +31,11 @@
       "@shapefile-ts/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./dbf": {
+      "@shapefile-ts/source": "./src/dbf.ts",
+      "types": "./dist/dbf.d.ts",
+      "import": "./dist/dbf.js"
     }
   },
   "publishConfig": {

@@ -1,5 +1,6 @@
 import type { WritableZipAdapter } from "@shapefile-ts/parser";
 import {
+  describeRealFiles,
   describeZipAdapter,
   describeZipStreams,
   describeZipWriter,
@@ -9,6 +10,7 @@ import { expectTypeOf, it } from "vitest";
 import { jszipAdapter } from "../src/index.js";
 
 describeZipAdapter("jszipAdapter", jszipAdapter);
+describeRealFiles("jszipAdapter", jszipAdapter);
 describeZipStreams("jszipAdapter", jszipAdapter);
 describeZipWriter("jszipAdapter", jszipAdapter);
 

@@ -223,7 +223,7 @@ describe("toGeoJson", () => {
   it("reports positions that are not in degrees", () => {
     const reports: GeoJsonReport[] = [];
     const options = { onReport: (report: GeoJsonReport) => reports.push(report) };
-    toGeoJson(shapefile(180), options);
+    toGeoJson(shapefile(180.0000005), options);
     expect(reports).toEqual([]);
     toGeoJson(shapefile(500_000), options);
     expect(reports).toMatchObject([{ reason: "notDegrees" }]);

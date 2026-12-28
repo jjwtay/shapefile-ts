@@ -20,7 +20,14 @@ describe("API_PACKAGES", () => {
     expect(API_PACKAGES.map((entry) => entry.dir).toSorted()).toEqual(
       directories.map((name) => `packages/${name}`).toSorted(),
     );
-    expect(API_PACKAGES.map((entry) => entry.name)).toEqual(["@shapefile-ts/parser"]);
+    expect(API_PACKAGES.map((entry) => entry.name)).toEqual([
+      "@shapefile-ts/parser",
+      "@shapefile-ts/geojson",
+      "@shapefile-ts/zip-adapter-fflate",
+      "@shapefile-ts/zip-adapter-jszip",
+      "@shapefile-ts/zip-adapter-unzipit",
+      "@shapefile-ts/zip-adapter-zip-js",
+    ]);
     expectTypeOf(API_PACKAGES).toEqualTypeOf<
       readonly {
         readonly name: string;

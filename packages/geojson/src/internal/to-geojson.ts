@@ -8,6 +8,9 @@ import type {
 } from "../types.js";
 import { geometryOf } from "./geometry.js";
 
+/** Files in degrees can be a little beyond 180 and 90, from rounding. */
+const TOLERANCE = 0.001;
+
 /** Whether the values are those of `A` once each `bigint` is text, which they are by then. */
 function isJson<A extends Attributes>(
   values: Readonly<Record<string, unknown>>,
@@ -86,7 +89,7 @@ export function toGeoJson<A extends Attributes>(
   options: ToGeoJsonOptions = {},
 ): ShapefileFeatures<A> {
   const [west, south, east, north] = shapefile.box ?? [0, 0, 0, 0];
-  if (west < -180 || east > 180 || south < -90 || north > 90) {
+  if (Math.max(-west, east) > 180 + TOLERANCE || Math.max(-south, north) > 90 + TOLERANCE) {
     options.onReport?.({
       reason: "notDegrees",
       message: "The positions are not in degrees. Convert them while reading, with projectFrom",

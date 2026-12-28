@@ -10,3 +10,4 @@ schemas/** -text
 *.qix binary
 *.zip binary
 *.shz binary
+*.gz binary
