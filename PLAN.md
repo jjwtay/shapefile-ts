@@ -1,6 +1,6 @@
 # Plan
 
-Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 to 6 are done: shapefiles are read, whole or in part, also from zips, written, and converted to and from GeoJSON. What is left is their metadata. The [decisions](#decisions) are at the end.
+Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 to 7 are done: shapefiles are read, whole or in part, also from zips, written, and converted to and from GeoJSON, and so is the metadata of ArcGIS and FGDC. What is left is ISO 19139. The [decisions](#decisions) are at the end.
 
 ## Recommendation
 
@@ -160,14 +160,15 @@ All XML goes through `xmlez`, and the application chooses the adapter (sax, `DOM
 | Format     | Types from                        | Generated parser, gzipped source | Result                                                                                  |
 | ---------- | --------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------- |
 | ArcGIS     | Written by hand with `@xml*` tags | 6 kB                             | Both documents read with no reports, with 198 and 24 fields, and the same after writing |
-| FGDC CSDGM | Its XSD, with `xsd-codegen`       | 33 kB                            | Generates with 3 warnings. **Not yet tried on an FGDC document**                        |
+| FGDC CSDGM | Its XSD, with `xsd-codegen`       | 33 kB                            | Generates with 3 warnings. Rejects most real documents, see below                       |
 | ISO 19139  | Its XSDs, with `xsd-codegen`      | 189 kB                           | Both documents read with nothing dropped, after a change of the root as below           |
 
 What this means:
 
 - **ArcGIS needs types of its own.** Its documents have the root of FGDC, `metadata`, but the FGDC parser rejects both, since they have no `idinfo`. No schema of the format was found. So the types are written by hand from real documents, and `@xmlAny` keeps what they do not name. The trial types only named the fields.
 - **The Census Bureau has the root `gmi:MI_Metadata`,** from ISO 19115-2. The trial renamed it to `gmd:MD_Metadata`. The schema of `gmi` has to be added, and some of its imports answered with 404.
-- **FGDC loses the order of repeated groups** in three types, among them the list of fields. Whether that matters has to be tested.
+- **The schema of FGDC is too strict for real files.** It rejected 14 of 31 metadata documents of shapefiles, and lost content of the others. So it is changed before types are made from it: nothing is required, other content is kept, and lists of values are text. All of the documents are read then, and the parser is 24 kB instead of 33 kB.
+- **FGDC loses the order of repeated groups** in two types, which none of the documents has.
 - **Schemas:** each license is checked before a copy goes into `schemas/`. Those that may not be copied are downloaded and checked against pinned hashes, as in `kml-ts`.
 
 ## What needs care
@@ -202,7 +203,7 @@ Milestones 1 to 3 make 0.1.0.
    - Done when GDAL reads each type without a warning, and what is read, written and read again is the same.
 6. **The rest of the binary files.** (Done.) Memos, FoxPro, `.sbn`, writing `.qix`, and the WKT of the `.prj`.
    - Done when each has a real file as a test. What none can be found for is left out.
-7. **Metadata of ArcGIS and FGDC.**
+7. **Metadata of ArcGIS and FGDC.** (Done.)
    - Done when ten real documents of each are read and written back with nothing dropped.
 8. **Metadata in ISO 19139.** Last, since it is the largest and the least used.
    - Done when the documents of the Census Bureau are read and written back with nothing dropped, without changing them first.

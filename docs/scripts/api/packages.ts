@@ -5,6 +5,7 @@ import type { ApiPackageEntry } from "./model.ts";
 export const API_PACKAGES: readonly ApiPackageEntry[] = [
   { name: "@shapefile-ts/parser", slug: "parser", dir: "packages/parser" },
   { name: "@shapefile-ts/geojson", slug: "geojson", dir: "packages/geojson" },
+  { name: "@shapefile-ts/metadata", slug: "metadata", dir: "packages/metadata" },
   {
     name: "@shapefile-ts/zip-adapter-fflate",
     slug: "zip-adapter-fflate",

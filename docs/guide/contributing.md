@@ -38,6 +38,12 @@ It is `private`. The change that implements it removes that and its override in 
 
 Files that break the rules are made by the tests, with `packages/parser/tests/support/build-shp.ts`.
 
+`packages/metadata/tests/fixtures/` has real metadata of others, with a `README.md` as above. Names of people, addresses and paths are replaced in them. Do the same before you add one.
+
+## Generated code
+
+`npm run generate` writes `packages/metadata/src/generated/`: the types of FGDC from the schema in `schemas/`, and the parsers from the types. Those of ArcGIS are written by hand, in `packages/metadata/src/arcgis-types.ts`. `npm run generate:check`, a part of `npm run check`, fails when the generated code is out of date.
+
 ## Releasing
 
 All `@shapefile-ts/*` packages share one version, managed with [changesets](https://github.com/changesets/changesets):

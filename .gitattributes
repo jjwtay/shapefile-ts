@@ -11,3 +11,4 @@ schemas/** -text
 *.zip binary
 *.shz binary
 *.gz binary
+packages/metadata/tests/fixtures/**/*.xml -text
