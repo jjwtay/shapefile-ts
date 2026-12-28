@@ -1,5 +1,12 @@
 # @shapefile-ts/zip-adapter-jszip
 
+## 0.2.0
+
+### Patch Changes
+
+- Updated dependencies [6f8b28b]
+  - @shapefile-ts/parser@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
