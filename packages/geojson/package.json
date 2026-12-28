@@ -1,7 +1,7 @@
 {
   "name": "@shapefile-ts/geojson",
   "version": "0.2.0",
-  "description": "Converts shapefiles of @shapefile-ts/parser to GeoJSON.",
+  "description": "Converts shapefiles of @shapefile-ts/parser to GeoJSON, and GeoJSON to shapefiles.",
   "keywords": [
     "converter",
     "geojson",

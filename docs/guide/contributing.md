@@ -8,18 +8,21 @@ shapefile-ts is an npm workspaces monorepo: every package lives in `packages/*`,
 npm install
 npm test            # vitest: runtime and type-level tests
 npm run test:browser # what differs in a browser, in Chromium, Firefox and WebKit
+npm run test:gdal    # GDAL reads what is written, with Docker, after a build
 npm run typecheck   # tsc --noEmit for every package and the scripts
 npm run lint        # oxlint, zero warnings
 npm run format      # oxfmt
 npm run build       # tsc -> packages/*/dist
 npm run docs:build  # the documentation site, into docs/.vitepress/dist
-npm run check       # all of the above but test:browser
+npm run check       # all of the above but test:browser and test:gdal
 npm run changeset   # describe a change for the next release
 ```
 
 The browsers are needed once: `npx playwright install --only-shell chromium firefox webkit`. On a system that Playwright does not support, `npm run test:browser:docker` runs the tests in its image.
 
-`.github/workflows/ci.yml` runs `npm run check` and the tests in each browser on every pull request and on every push to `main`.
+`npm run test:gdal` writes the shapefiles of the fixtures again, and fails when GDAL reads something else from them than from the originals, or has a warning.
+
+`.github/workflows/ci.yml` runs all of these on every pull request and on every push to `main`.
 
 ## A package that does nothing yet
 

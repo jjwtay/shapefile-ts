@@ -26,6 +26,15 @@ const TYPES: ReadonlyMap<number, TypeOfCode> = new Map<number, TypeOfCode>([
   [31, { type: "multipatch", hasZ: true, hasM: true }],
 ]);
 
+/** The number of a type. That of a multipatch is the same with and without M. */
+export function codeOfType(type: ShapeType | null, hasZ: boolean, hasM: boolean): number {
+  const flat = FLAT.find(([, name]) => name === type)?.[0];
+  if (flat === undefined) {
+    return type === null ? 0 : 31;
+  }
+  return flat + (hasZ ? 10 : hasM ? 20 : 0);
+}
+
 /** The type with this number, if there is one. */
 export function typeOfCode(code: number): TypeOfCode | undefined {
   return TYPES.get(code);

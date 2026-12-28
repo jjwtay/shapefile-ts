@@ -1,8 +1,8 @@
 # @shapefile-ts/parser
 
-Reads shapefiles in browsers, workers and Node.js, without dependencies.
+Reads and writes shapefiles in browsers, workers and Node.js, without dependencies.
 
-It reads the shapes (`.shp`), the attributes (`.dbf` with its `.cpg`), the coordinate system (`.prj`), and zips, whole or [only a part](#read-a-part-of-a-large-file). Writing comes next: see the [plan](../../PLAN.md#milestones).
+It has the shapes (`.shp`), the attributes (`.dbf` with its `.cpg`), the coordinate system (`.prj`), and zips, whole or [only a part](#read-a-part-of-a-large-file). It also [writes](#write-shapefiles) them. The [plan](../../PLAN.md#milestones) has what comes next.
 
 ```sh
 npm install @shapefile-ts/parser
@@ -135,6 +135,61 @@ Records that are close to each other come with one request. A zip cannot be read
 
 `readShapefile` looks at all of the text to guess the encoding when no file names it. That is not possible here, so each value is UTF-8 when it can be, and Windows-1252 otherwise. `encoding` is left out then.
 
+## Write shapefiles
+
+`writeShapefiles` makes a zip, with an adapter that writes:
+
+```ts
+import { type NamedShapefileInput, writeShapefiles } from "@shapefile-ts/parser";
+import { fflateAdapter } from "@shapefile-ts/zip-adapter-fflate";
+
+const cities: NamedShapefileInput = {
+  path: "cities",
+  prj: wkt,
+  records: [
+    { shape: { type: "point", x: 7.45, y: 46.95 }, attributes: { NAME: "Bern", POP: 134290 } },
+  ],
+};
+const bytes = await writeShapefiles([cities], { zip: fflateAdapter });
+```
+
+`writeShapefile(cities)` gives the content of the files without a zip, as `files.shp`, `files.shx`, `files.dbf`, `files.cpg` and `files.prj`. `writeShp` and `writeDbf` write only the shapes or only a table. For GeoJSON, see [`fromGeoJson`](../geojson#from-geojson).
+
+What was read can be written as it is, with its other files, such as the `.shp.xml`. An index, such as a `.qix`, is left out with a report, since it would not fit.
+
+- **Boxes are worked out,** and rings are closed and wound as the specification says. Your shapes are not changed.
+- **A file has one kind of shapes.** Without `type` it is that of the first one, and another kind is an error.
+- **When only some shapes have Z,** the others get 0, with a report. An M that is missing is written as "no data".
+- **`project`** converts each position. Give the `prj` that belongs to the result.
+- **A file of more than 2 GB** is an error, since many programs cannot read it.
+
+### Fields
+
+Without `fields`, every attribute gets a field that fits its values:
+
+| Values                                 | Field                                                      |
+| -------------------------------------- | ---------------------------------------------------------- |
+| Text                                   | `C`, as wide as the longest: at most 254 bytes             |
+| Numbers and `bigint`                   | `N` with the decimals that they need, or `F` with 24 bytes |
+| Text such as `2026-12-28` in every row | `D`                                                        |
+| `true` and `false`                     | `L`                                                        |
+| Several of these                       | `C`, with a report                                         |
+
+To choose, name the fields with what matters to you:
+
+```ts
+const { dbf, cpg, renamed } = writeDbf({
+  fields: [{ name: "NAME", type: "C", width: 40 }, { name: "POP" }],
+  records: [{ attributes: { NAME: "Bern", POP: 134290 } }],
+});
+```
+
+- **Names have at most 10 bytes,** and are all different, also without upper and lower case. `renamed` lists those that had to change, such as `population_2026` to `populati_1`.
+- **Text is UTF-8,** and the `.cpg` says so. Text that is too long is cut between two characters, with a report.
+- **A value that its field cannot have** is an error, or `null` with `errors: "report"`. A number with too many digits for its field is rounded, with a report.
+- **Empty text is read again as `null`,** and spaces at the end are lost. The format cannot tell them apart.
+- **Without any attributes,** the table gets the field `FID`, as GDAL does it, since programs need one.
+
 ## Attributes
 
 `readDbf` reads a table alone. The entry point `@shapefile-ts/parser/dbf` has only that:
@@ -255,7 +310,7 @@ A file that is cut off gives the records before that place. Counts and offsets a
 
 ## Compared with GDAL
 
-The tests compare every shape type, and zips of the US Census Bureau and Natural Earth, with what GDAL 3.13 reads. It is different on purpose here:
+The tests compare every shape type, and zips of the US Census Bureau and Natural Earth, with what GDAL 3.13 reads. GDAL also reads what this package writes from them, and gets the same. It is different on purpose here:
 
 - **Parts without positions are left out.** GDAL does not read such a shape.
 - **A record in which all rings wind the wrong way** is read the other way round, also when the ring around the polygon comes first. GDAL can take a hole for the polygon then.
