@@ -107,7 +107,15 @@ export interface ShapefileInput {
 }
 
 /** How {@link writeShapefile} writes. */
-export interface WriteShapefileOptions extends WriteDbfOptions, Omit<WriteShpOptions, "type"> {}
+export interface WriteShapefileOptions extends WriteDbfOptions, Omit<WriteShpOptions, "type"> {
+  /**
+   * Also writes a `.qix`, with which `openShapefile`, GDAL and MapServer find the
+   * records in a box without looking at all of them.
+   *
+   * @defaultValue `false`
+   */
+  readonly qix?: boolean;
+}
 
 /** The content of the files of a shapefile. Without shapes there is no `shp` and no `shx`. */
 export interface WrittenFiles {
@@ -116,6 +124,8 @@ export interface WrittenFiles {
   readonly dbf: Uint8Array;
   readonly cpg: Uint8Array;
   readonly prj?: Uint8Array;
+  /** With the option `qix`. */
+  readonly qix?: Uint8Array;
 }
 
 /** What {@link writeShapefile} gives. */

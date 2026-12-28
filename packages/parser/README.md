@@ -129,7 +129,8 @@ Records that are close to each other come with one request. A zip cannot be read
 ### The index files
 
 - **`.shx`** has the place of each record. Without it, or when it does not fit the `.shp`, the whole `.shp` is walked through once, with a report.
-- **`.qix`** is the spatial index of MapServer and GDAL. Without it, the first search in a box looks at the box of every record, and later ones remember them. For a large file on a server, make one: `ogrinfo roads.shp -sql "CREATE SPATIAL INDEX ON roads"`. One that does not fit is not used, with a report. The `.sbn` of ArcGIS is not read yet.
+- **`.qix`** is the spatial index of MapServer and GDAL. Without it, the first search in a box looks at the box of every record, and later ones remember them. For a large file on a server, make one: `ogrinfo roads.shp -sql "CREATE SPATIAL INDEX ON roads"`. One that does not fit is not used, with a report. `writeQix(shp)` and the option `qix` of `writeShapefile` make one too.
+- **`.sbn`** is the same of ArcGIS, and is used when there is no `.qix`. The `.sbx` is not needed.
 
 ### Encodings without a `.cpg`
 
@@ -184,6 +185,7 @@ const { dbf, cpg, renamed } = writeDbf({
 });
 ```
 
+- **Fields of FoxPro and memos** that were read are written as the types above, since most programs read no others. A memo is cut after 254 bytes, with a report.
 - **Names have at most 10 bytes,** and are all different, also without upper and lower case. `renamed` lists those that had to change, such as `population_2026` to `populati_1`.
 - **Text is UTF-8,** and the `.cpg` says so. Text that is too long is cut between two characters, with a report.
 - **A value that its field cannot have** is an error, or `null` with `errors: "report"`. A number with too many digits for its field is rounded, with a report.
@@ -207,9 +209,15 @@ fields[0]; // { name: "NAME", type: "C", width: 80, decimals: 0 }
 | `N`, `F`          | A number                                                                                 |
 | `D`               | Text such as `2026-12-28`. A `Date` would have a time zone, and be another day elsewhere |
 | `L`               | `true` or `false`                                                                        |
+| `M`               | The text of the memo, from the `.dbt` or `.fpt`                                          |
+| `I`, `B`          | A number, in tables of FoxPro                                                            |
+| `Y`               | An amount of money, as a number                                                          |
+| `T`               | Text such as `2026-12-28T13:35:39`, without a time zone                                  |
+| `V`               | Text                                                                                     |
 
-An empty value is `null`. Fields of other types, such as memos, are left out with a report for now.
+An empty value is `null`. Fields of other types, such as pictures, are left out with a report. So are the tables of dBase 7, which have another format: they are an error.
 
+- **Memos** are in a file of their own. `readShapefiles` and `openShapefiles` find it by its name. For `readDbf` and `readShapefile`, give it as `dbt` or `fpt`. Without it they are `null`, with a report.
 - **Integers above 9007199254740991** lose digits as a `number`, so they are an error. With `inexactIntegers: "bigint"` or `"text"`, every value of a field that is wide enough for them is that. `"round"` takes the nearest number.
 - **Deleted rows** stay in the file until a program packs it. They are left out with their shape, and the others keep their numbers. `deleted: "mark"` gives them with `deleted: true`.
 
@@ -291,6 +299,23 @@ await readShapefiles(files, {
 });
 ```
 
+Many functions take the code of EPSG instead of the text. `readCrs` tells it, and whether the positions are in degrees:
+
+```ts
+import { readCrs, wktOfEpsg } from "@shapefile-ts/parser";
+
+const crs = readCrs(roads.prj ?? "");
+crs.name; // "WGS_1984_UTM_Zone_32N"
+crs.isDegrees; // false
+crs.unit; // { name: "Meter", factor: 1 }
+crs.epsg; // 32632
+
+wktOfEpsg(4326); // 'GEOGCS["GCS_WGS_1984",…', for the prj of a file to write
+```
+
+- **`epsg` is never a guess.** It is there when the text names it, or when all names and numbers are those of a system in a list: UTM on WGS 84, NAD83, NAD27, ETRS89 and GDA, and 35 others. `wktOfEpsg` knows the same ones.
+- **`parseWkt` and `formatWkt`** read and write the text as a tree, for all else that is in it. They also take WKT 2.
+
 x comes first, before and after. The box of each shape is that of the converted positions, and so is that of a whole shapefile. The `header.box` of `readShp` stays as it is in the file.
 
 ## Files with errors
@@ -312,6 +337,7 @@ A file that is cut off gives the records before that place. Counts and offsets a
 
 The tests compare every shape type, and zips of the US Census Bureau and Natural Earth, with what GDAL 3.13 reads. GDAL also reads what this package writes from them, and gets the same. It is different on purpose here:
 
+- **Memos and the fields of FoxPro** are read. GDAL gives their bytes as text.
 - **Parts without positions are left out.** GDAL does not read such a shape.
 - **A record in which all rings wind the wrong way** is read the other way round, also when the ring around the polygon comes first. GDAL can take a hole for the polygon then.
 - **Integers that a `number` would change** are an error, unless you choose. GDAL has integers of 64 bits.

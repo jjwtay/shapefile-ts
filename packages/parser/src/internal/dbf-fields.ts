@@ -9,6 +9,10 @@ export const MAX_WIDTH = 254;
 /** What a field of numbers has that need all of their digits: as much as `-1.2345678901234567e-100`. */
 const FLOAT = { type: "F", width: 24, decimals: 15 } as const;
 const WRITTEN_TYPES = "CNFDL";
+/** Types that are read, and written as another. */
+const OTHER_TYPES = "IBYTVM";
+/** What FoxPro has for itself. */
+const NULL_FLAGS = "0";
 
 /** A field as it goes into the file. */
 export interface WrittenField {
@@ -147,7 +151,13 @@ export function fieldsFor(
   }
   return inputs.flatMap((input): WrittenField[] => {
     const { name } = input;
-    const type = input.type?.toUpperCase();
+    if (input.type === NULL_FLAGS) {
+      return [];
+    }
+    const stated = input.type?.toUpperCase();
+    // Fields of FoxPro become those that every program reads, for the values that they have.
+    const isOther = stated !== undefined && stated.length === 1 && OTHER_TYPES.includes(stated);
+    const type = isOther ? undefined : stated;
     if (type !== undefined && !(type.length === 1 && WRITTEN_TYPES.includes(type))) {
       to.report("unknownField", `The field ${name} has the type ${type}, which is not written`);
       return [];
@@ -157,7 +167,7 @@ export function fieldsFor(
         .map((row) => valueIn(row, name))
         .filter((value): value is AttributeValue => !isEmpty(value));
     const own = type === undefined ? layoutOfValues(name, values(), to) : undefined;
-    const isPlain = input.width === undefined && input.decimals === undefined;
+    const isPlain = isOther || (input.width === undefined && input.decimals === undefined);
     const layout =
       own !== undefined && isPlain ? own : layoutOfType(input, type ?? own?.type ?? "C", values);
     if (!Number.isInteger(layout.width) || layout.width < 1 || layout.width > 255) {

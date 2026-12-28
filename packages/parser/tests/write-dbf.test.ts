@@ -134,7 +134,7 @@ describe("the fields of the application", () => {
 
   it("of types that are not written are left out", () => {
     const { fields, reasons } = again({
-      fields: [{ name: "M", type: "M", width: 10 }, { name: "A" }],
+      fields: [{ name: "G", type: "G", width: 10 }, { name: "A" }],
       records: [{ attributes: { A: 1 } }],
     });
     expect(fields.map(({ name }) => name)).toEqual(["A"]);

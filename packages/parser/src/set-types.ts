@@ -47,6 +47,10 @@ export interface NamedShapefile<A extends Attributes = Attributes> extends Shape
 export interface ShapefileFiles {
   readonly shp?: Uint8Array | ArrayBufferLike;
   readonly dbf?: Uint8Array | ArrayBufferLike;
+  /** The memos of a table of dBase. */
+  readonly dbt?: Uint8Array | ArrayBufferLike;
+  /** The memos of a table of FoxPro. */
+  readonly fpt?: Uint8Array | ArrayBufferLike;
   /** Names the encoding of the text. */
   readonly cpg?: Uint8Array | ArrayBufferLike;
   /** The coordinate system. */

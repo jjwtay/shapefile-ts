@@ -11,7 +11,7 @@ import { findSets } from "./find-sets.js";
 import { openShapefile } from "./open-shapefile.js";
 import { nameOfPath, onFailure, reportWithPath } from "./with-paths.js";
 
-const READ = ["shp", "shx", "dbf", "cpg", "prj", "qix"];
+const READ = ["shp", "shx", "dbf", "dbt", "fpt", "cpg", "prj", "qix", "sbn"];
 
 /**
  * Opens all shapefiles in a list of files, such as those that were dropped on a web

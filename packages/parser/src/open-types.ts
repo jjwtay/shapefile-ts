@@ -33,12 +33,18 @@ export interface ShapefileSources {
   /** Where each record is. Without it, all of the `.shp` is walked through once to open it. */
   readonly shx?: RangeSource;
   readonly dbf?: RangeSource;
+  /** The memos of a table of dBase. */
+  readonly dbt?: RangeSource;
+  /** The memos of a table of FoxPro. */
+  readonly fpt?: RangeSource;
   /** Names the encoding of the text. */
   readonly cpg?: RangeSource;
   /** The coordinate system. */
   readonly prj?: RangeSource;
   /** Which records are where, so that finding those in a box does not look at all of them. */
   readonly qix?: RangeSource;
+  /** The same of ArcGIS. It is used when there is no `.qix`. The `.sbx` is not needed. */
+  readonly sbn?: RangeSource;
 }
 
 /** How {@link openShapefile} reads. */

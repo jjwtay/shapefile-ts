@@ -13,7 +13,7 @@ import { nameOfPath, unread, withPaths } from "./with-paths.js";
 
 const MAX_BYTES = 500_000_000;
 /** The files that are read. The others of a set are given as they are. */
-const READ = ["shp", "dbf", "cpg", "prj"] as const;
+const READ = ["shp", "dbf", "dbt", "fpt", "cpg", "prj"] as const;
 
 type Data = Uint8Array | ArrayBufferLike;
 

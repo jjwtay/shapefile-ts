@@ -1,4 +1,4 @@
-import type { RangeSource, Signal } from "../open-types.js";
+import type { RangeSource, ShapefileSources, Signal } from "../open-types.js";
 import type { ErrorOptions } from "../report-types.js";
 import type { Box, Project, Shape, ShpHeader } from "../types.js";
 import { BOUNDS_BYTES, boundsOf, touches } from "./bounds.js";
@@ -6,6 +6,7 @@ import { viewOf } from "./bytes.js";
 import { HEADER_BYTES, readHeader } from "./header.js";
 import { type Piece, readPieces } from "./pieces.js";
 import { searchTree } from "./quadtree.js";
+import { sbnSearch, type SearchIndex } from "./sbn.js";
 import { rangeOf } from "./range.js";
 import { type IndexSource, openIndex, type RecordIndex, walkedIndex } from "./record-index.js";
 import { readShape } from "./read-shape.js";
@@ -113,9 +114,22 @@ function recordsOf(source: IndexSource, first: RecordIndex) {
   };
 }
 
-/** Opens a `.shp`, with its `.shx` and `.qix`. Reads only the headers when there is a `.shx`. */
+/** The indexes that tell which records are where, in the order in which they are tried. */
+function searchesOf({ qix, sbn }: ShapefileSources): Map<string, SearchIndex> {
+  const searches = new Map<string, SearchIndex>();
+  if (qix !== undefined) {
+    const read = rangeOf(qix);
+    searches.set("qix", (box, count, signal) => searchTree(read, box, count, signal));
+  }
+  if (sbn !== undefined) {
+    searches.set("sbn", sbnSearch(rangeOf(sbn)));
+  }
+  return searches;
+}
+
+/** Opens a `.shp`, with its `.shx` and what tells which records are where. Reads only the headers when there is a `.shx`. */
 export async function openShapes(
-  sources: { readonly shp: RangeSource; readonly shx?: RangeSource; readonly qix?: RangeSource },
+  sources: ShapefileSources & { readonly shp: RangeSource },
   options: ErrorOptions,
 ): Promise<OpenShapes> {
   const shp = rangeOf(sources.shp);
@@ -126,21 +140,20 @@ export async function openShapes(
   const index = await openIndex(source);
   const { count } = index;
   const read = recordsOf(source, index);
-  let tree = sources.qix === undefined ? undefined : rangeOf(sources.qix);
+  const indexes = searchesOf(sources);
 
   /** The boxes of the records, as far as they were needed. */
   const boxes: (Box | undefined)[] = [];
   const candidates = async (box: Box, signal: Signal | null): Promise<readonly number[]> => {
-    if (tree !== undefined) {
-      const numbers = await searchTree(tree, box, count, signal);
+    for (const [extension, search] of indexes) {
+      const numbers = await search(box, count, signal);
       if (numbers !== undefined) {
         return numbers;
       }
-      if (tree !== undefined) {
-        tree = undefined;
-        reporter(options, "qix", 0).report(
+      if (indexes.delete(extension)) {
+        reporter(options, extension, 0).report(
           "wrongIndex",
-          "The .qix does not fit the .shp, and is not used",
+          `The .${extension} does not fit the .shp, and is not used`,
         );
       }
     }

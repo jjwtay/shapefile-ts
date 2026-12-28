@@ -8,12 +8,15 @@ import type {
 } from "../dbf-types.js";
 import { bytesOf, viewOf } from "./bytes.js";
 import { chooseDecoder } from "./choose-decoder.js";
-import { type PlacedField, readFields, readLayout } from "./dbf-header.js";
+import { type DbfLayout, type PlacedField, readFields, readLayout } from "./dbf-header.js";
 import type { Decoder } from "./decoder.js";
-import { valueReader } from "./dbf-value.js";
-import { attempt, reporter } from "./reporter.js";
+import { blockOf, valueReader } from "./dbf-value.js";
+import { type FindMemo, memosIn } from "./memo.js";
+import { attempt, type Reporter, reporter } from "./reporter.js";
 
 const DELETED = 0x2a;
+/** For when the names of the fields do not matter. */
+const ASCII: Decoder = { encoding: "ascii", decode: () => "" };
 
 /** A `.dbf`, with what is needed to put it together with the shapes. */
 export interface Table {
@@ -32,9 +35,10 @@ export function rowReader(
   fields: readonly PlacedField[],
   decoder: Decoder,
   options: AttributeOptions,
+  findMemo?: FindMemo,
 ): ReadRow {
   const readers = fields.map(
-    (field) => [field.name, valueReader(field, decoder, options)] as const,
+    (field) => [field.name, valueReader(field, decoder, options, findMemo)] as const,
   );
   return (bytes, at, number) => {
     const isDeleted = bytes[at] === DELETED;
@@ -54,6 +58,54 @@ export function fieldOf({ name, type, width, decimals }: PlacedField): DbfField 
   return { name, type, width, decimals };
 }
 
+/** Finds the memos in the file that the options have, if there is one. */
+function memosOf({ dbt, fpt }: ReadDbfOptions, version: number): FindMemo | undefined {
+  if (fpt !== undefined) {
+    return memosIn(bytesOf(fpt), "fpt", version);
+  }
+  return dbt === undefined ? undefined : memosIn(bytesOf(dbt), "dbt", version);
+}
+
+/** All memos of a table, as bytes. */
+function* allMemos(
+  bytes: Uint8Array,
+  layout: DbfLayout,
+  rowCount: number,
+  findMemo: FindMemo | undefined,
+): Generator<Uint8Array> {
+  if (findMemo === undefined) {
+    return;
+  }
+  const quiet = { report: () => undefined, fail: reporter({}, "dbf", 0).fail };
+  const fields = readFields(bytes, layout, ASCII, quiet).filter(isMemo);
+  for (let row = 0; row < rowCount; row += 1) {
+    for (const field of fields) {
+      const block = blockOf(field, bytes, layout.headerBytes + row * layout.rowBytes);
+      const memo = block === undefined || Number.isNaN(block) ? undefined : findMemo(block);
+      if (memo !== undefined && typeof memo !== "string") {
+        yield memo;
+      }
+    }
+  }
+}
+
+/** Whether the values of a field are in another file. */
+export function isMemo({ type, isRead }: PlacedField): boolean {
+  return type === "M" && isRead;
+}
+
+/** Reports fields whose values are in a file that is not there. */
+export function checkMemos(
+  fields: readonly PlacedField[],
+  hasMemos: boolean,
+  { report }: Reporter,
+): void {
+  const names = fields.filter(isMemo).map(({ name }) => name);
+  if (names.length > 0 && !hasMemos) {
+    report("missingMemos", `There is no .dbt or .fpt with the memos of ${names.join(", ")}`);
+  }
+}
+
 /** Reads the rows, and how many there are with the deleted ones. */
 export function readTable(data: Uint8Array | ArrayBufferLike, options: ReadDbfOptions): Table {
   const bytes = bytesOf(data);
@@ -62,10 +114,13 @@ export function readTable(data: Uint8Array | ArrayBufferLike, options: ReadDbfOp
   const { rowCount: stated, headerBytes, rowBytes } = layout;
   const present = Math.floor((bytes.length - headerBytes) / rowBytes);
   const rowCount = Math.min(stated, present);
-  const decoder = chooseDecoder(bytes, layout, rowCount, options, file);
+  const findMemo = memosOf(options, layout.version);
+  const memos = (): Iterable<Uint8Array> => allMemos(bytes, layout, rowCount, findMemo);
+  const decoder = chooseDecoder(bytes, layout, rowCount, options, memos, file);
   const fields = readFields(bytes, layout, decoder, file);
   const used = fields.filter(({ isRead }) => isRead);
-  const readRow = rowReader(used, decoder, options);
+  const readRow = rowReader(used, decoder, options, findMemo);
+  checkMemos(used, findMemo !== undefined, file);
 
   const records: DbfRecord[] = [];
   for (let row = 0; row < rowCount; row += 1) {
