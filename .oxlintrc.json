@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "packages/parser/src/index.ts",
+        "packages/geojson/src/index.ts",
+        "packages/metadata/src/index.ts",
+        "packages/zip-adapter-testing/src/index.ts",
+        "packages/zip-adapter-fflate/src/index.ts",
+        "packages/zip-adapter-jszip/src/index.ts",
+        "packages/zip-adapter-unzipit/src/index.ts",
+        "packages/zip-adapter-zip-js/src/index.ts"
+      ],
+      "rules": {
+        "unicorn/require-module-specifiers": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/src/generated/**",
+    "docs/api/**",
+    "docs/.vitepress/cache/**",
+    "docs/.vitepress/dist/**"
+  ]
+}

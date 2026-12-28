@@ -1,0 +1,35 @@
+# Contributing
+
+shapefile-ts is an npm workspaces monorepo: every package lives in `packages/*`, and this site lives in `docs/`. The conventions are in [AGENTS.md](https://github.com/jjwtay/shapefile-ts/blob/main/AGENTS.md); in short, changes are test-driven, strictly typed, linted with oxlint and formatted with oxfmt.
+
+## Commands
+
+```sh
+npm install
+npm test            # vitest: runtime and type-level tests
+npm run typecheck   # tsc --noEmit for every package and the scripts
+npm run lint        # oxlint, zero warnings
+npm run format      # oxfmt
+npm run build       # tsc -> packages/*/dist
+npm run docs:build  # the documentation site, into docs/.vitepress/dist
+npm run check       # all of the above, as CI runs them
+npm run changeset   # describe a change for the next release
+```
+
+`.github/workflows/ci.yml` runs `npm run check` on every pull request and on every push to `main`.
+
+## A package that does nothing yet
+
+It is `private`. The change that implements it removes that and its override in `.oxlintrc.json`, adds it to `docs/scripts/api/packages.ts`, and gives it a page in `docs/packages/`. A test checks that every published package is in the API reference.
+
+## Releasing
+
+All `@shapefile-ts/*` packages share one version, managed with [changesets](https://github.com/changesets/changesets):
+
+```sh
+npm run changeset   # describe a change that should be released; commit the file
+npm run version     # apply pending changesets: versions, changelogs, lockfile
+npm run release     # npm run check, then publish what is not on npm yet
+```
+
+Packages are published with only `dist`. In this repository each package's `exports` also has a `@shapefile-ts/source` condition pointing at its TypeScript source, so that tests never need a build; `scripts/source-condition.ts` removes it from `package.json` while a package is packed (`prepack`) and puts it back afterwards (`postpack`).

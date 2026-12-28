@@ -1,0 +1,12 @@
+# The schemas and the binary files are kept byte for byte.
+schemas/** -text
+*.shp binary
+*.shx binary
+*.dbf binary
+*.dbt binary
+*.fpt binary
+*.sbn binary
+*.sbx binary
+*.qix binary
+*.zip binary
+*.shz binary

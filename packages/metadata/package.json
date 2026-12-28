@@ -1,0 +1,48 @@
+{
+  "name": "@shapefile-ts/metadata",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reads and writes the XML metadata of shapefiles, such as .shp.xml.",
+  "keywords": [
+    "fgdc",
+    "gis",
+    "metadata",
+    "shapefile",
+    "typescript",
+    "xml"
+  ],
+  "homepage": "https://jjwtay.github.io/shapefile-ts/packages/metadata",
+  "bugs": "https://github.com/jjwtay/shapefile-ts/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjwtay/shapefile-ts.git",
+    "directory": "packages/metadata"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@shapefile-ts/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node ../../scripts/source-condition.ts strip",
+    "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@shapefile-ts/zip-adapter-testing",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The tests every zip adapter of @shapefile-ts must pass. Not published.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "@shapefile-ts/parser",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reads and writes shapefiles: the .shp, .shx, .dbf, .cpg, .prj and spatial indexes.",
+  "keywords": [
+    "dbf",
+    "esri",
+    "gis",
+    "parser",
+    "shapefile",
+    "shp",
+    "typescript"
+  ],
+  "homepage": "https://jjwtay.github.io/shapefile-ts/packages/parser",
+  "bugs": "https://github.com/jjwtay/shapefile-ts/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjwtay/shapefile-ts.git",
+    "directory": "packages/parser"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@shapefile-ts/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node ../../scripts/source-condition.ts strip",
+    "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

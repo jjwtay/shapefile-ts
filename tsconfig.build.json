@@ -1,0 +1,26 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/parser/tsconfig.build.json"
+    },
+    {
+      "path": "packages/geojson/tsconfig.build.json"
+    },
+    {
+      "path": "packages/metadata/tsconfig.build.json"
+    },
+    {
+      "path": "packages/zip-adapter-fflate/tsconfig.build.json"
+    },
+    {
+      "path": "packages/zip-adapter-jszip/tsconfig.build.json"
+    },
+    {
+      "path": "packages/zip-adapter-unzipit/tsconfig.build.json"
+    },
+    {
+      "path": "packages/zip-adapter-zip-js/tsconfig.build.json"
+    }
+  ]
+}
