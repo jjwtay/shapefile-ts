@@ -1,5 +1,12 @@
 # @shapefile-ts/zip-adapter-fflate
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [efda3e2]
+  - @shapefile-ts/parser@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes
