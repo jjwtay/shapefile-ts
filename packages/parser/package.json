@@ -1,6 +1,6 @@
 {
   "name": "@shapefile-ts/parser",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reads and writes shapefiles, whole or in part: the shapes, attributes and coordinate system, from files or a zip.",
   "keywords": [
     "dbf",
