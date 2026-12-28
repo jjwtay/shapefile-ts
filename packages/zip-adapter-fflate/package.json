@@ -1,7 +1,6 @@
 {
   "name": "@shapefile-ts/zip-adapter-fflate",
   "version": "0.0.0",
-  "private": true,
   "description": "Zip adapter for @shapefile-ts/parser backed by fflate: reads and writes zipped shapefiles.",
   "keywords": [
     "adapter",
@@ -39,6 +38,12 @@
     "typecheck": "tsc -p tsconfig.json",
     "prepack": "node ../../scripts/source-condition.ts strip",
     "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "@shapefile-ts/zip-adapter-testing": "0.0.0"
   },
   "peerDependencies": {
     "@shapefile-ts/parser": "^0.0.0"
