@@ -28,10 +28,12 @@ function boxAround({ records }: Shp): Box | null {
     if (shape !== null) {
       const [w, s, e, n] =
         shape.type === "point" ? [shape.x, shape.y, shape.x, shape.y] : shape.box;
-      west = Math.min(west, w);
-      south = Math.min(south, s);
-      east = Math.max(east, e);
-      north = Math.max(north, n);
+      if (shape.type !== "point" || (Number.isFinite(w) && Number.isFinite(s))) {
+        west = Math.min(west, w);
+        south = Math.min(south, s);
+        east = Math.max(east, e);
+        north = Math.max(north, n);
+      }
     }
   }
   return west <= east ? [west, south, east, north] : null;

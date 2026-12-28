@@ -105,8 +105,12 @@ export interface Shp {
   readonly records: readonly ShpRecord[];
 }
 
-/** Converts a position, such as with `proj4`. x comes first, before and after. */
-export type Project = (x: number, y: number) => readonly [x: number, y: number];
+/**
+ * Converts a position, such as with `proj4`, and gives a list with x and y. x comes
+ * first, before and after. A position without one, or with `NaN`, is reported as
+ * `notANumber`.
+ */
+export type Project = (x: number, y: number) => readonly number[];
 
 /** How {@link readShp} reads. */
 export interface ReadShpOptions extends ErrorOptions {

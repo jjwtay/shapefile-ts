@@ -8,7 +8,7 @@ import {
   type ShapefileReport,
 } from "../src/index.js";
 import { dbf, utf8 } from "./support/build-dbf.js";
-import { content, shp } from "./support/build-shp.js";
+import { content, poly, shp } from "./support/build-shp.js";
 
 const point = (x: number, y: number) => content(["int", [1]], ["double", [x, y]]);
 const names = (...values: string[]) =>
@@ -124,10 +124,36 @@ describe("readShapefile", () => {
   });
 });
 
+/** What `proj4` gives is a list of numbers, not a pair. */
+const list = (x: number, y: number): number[] => [x + 1, y];
+const some = (x: number, y: number) => (x === 1 ? [NaN, NaN] : [x, y]);
+const far = (x: number, y: number) => [x === 2 ? Infinity : x, y];
+
 describe("converting positions", () => {
   it("gives the box of what was converted", () => {
     expect(read({ shp: THREE }, { project })).toMatchObject({ box: [10, -3, 30, -1] });
     expect(read({ shp: shp(1, []) }, { project }).box).toBeNull();
+  });
+
+  it("takes a list of numbers too, as proj4 gives it", () => {
+    expect(read({ shp: THREE }, { project: list }).box).toEqual([2, 1, 4, 3]);
+    expect(read({ shp: THREE }, { project: () => [], errors: "report" })).toMatchObject({
+      box: null,
+      reasons: [
+        ["notANumber", "shp"],
+        ["notANumber", "shp"],
+        ["notANumber", "shp"],
+      ],
+    });
+  });
+
+  it("gives the box of the positions that could be converted", () => {
+    const line = poly(3, [[0, 0, 1, 1, 2, 2]]);
+    const { box, records, reasons } = read({ shp: shp(3, [line]) }, { project: some });
+    expect(reasons).toEqual([["notANumber", "shp"]]);
+    expect(box).toEqual([0, 0, 2, 2]);
+    expect(records[0]?.shape).toMatchObject({ box: [0, 0, 2, 2] });
+    expect(read({ shp: THREE }, { project: far }).box).toEqual([1, 1, 3, 3]);
   });
 
   it("can depend on the .prj", () => {
