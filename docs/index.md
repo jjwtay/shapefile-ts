@@ -4,7 +4,7 @@ layout: home
 hero:
   name: shapefile-ts
   text: Shapefiles for TypeScript
-  tagline: Every file of the set, read and written, in browsers, workers and Node.js. Being built, and not on npm yet.
+  tagline: Shapes, attributes and zips, read in browsers, workers and Node.js, and converted to GeoJSON.
   actions:
     - theme: brand
       text: Introduction

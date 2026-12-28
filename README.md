@@ -1,8 +1,12 @@
 # shapefile-ts
 
-Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js.
+Shapefiles for TypeScript, in browsers, workers and Node.js.
 
-**Nothing is on npm yet.** So far shapefiles are read, whole, also from zips, and converted to GeoJSON. The [plan](PLAN.md) has what comes and in which order.
+Shapefiles are read, whole, also from zips, and converted to GeoJSON. Reading only a part, and writing, come next. The [plan](PLAN.md) has what comes and in which order.
+
+```sh
+npm install @shapefile-ts/parser @shapefile-ts/geojson @shapefile-ts/zip-adapter-fflate
+```
 
 ```ts
 import { toGeoJson } from "@shapefile-ts/geojson";
@@ -19,7 +23,7 @@ for (const shapefile of shapefiles) {
 
 | Package                                                             | What it is for                                                                             |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`@shapefile-ts/parser`](packages/parser)                           | Reads and writes shapefiles: the .shp, .shx, .dbf, .cpg, .prj and spatial indexes.         |
+| [`@shapefile-ts/parser`](packages/parser)                           | Reads shapefiles: the shapes, attributes and coordinate system, from files or a zip.       |
 | [`@shapefile-ts/geojson`](packages/geojson)                         | Converts shapefiles of @shapefile-ts/parser to GeoJSON.                                    |
 | [`@shapefile-ts/metadata`](packages/metadata)                       | Reads and writes the XML metadata of shapefiles, such as .shp.xml. It does nothing yet.    |
 | [`@shapefile-ts/zip-adapter-fflate`](packages/zip-adapter-fflate)   | Zip adapter for @shapefile-ts/parser backed by fflate: reads and writes zipped shapefiles. |
