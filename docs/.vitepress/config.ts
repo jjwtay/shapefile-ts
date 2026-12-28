@@ -14,7 +14,7 @@ export default defineConfig({
   title: "shapefile-ts",
   titleTemplate: ":title · shapefile-ts",
   description:
-    "Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js.",
+    "Shapefiles for TypeScript, in browsers, workers and Node.js.",
   base,
   cleanUrls: true,
   lastUpdated: true,

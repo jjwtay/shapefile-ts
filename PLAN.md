@@ -194,7 +194,7 @@ Milestones 1 to 3 make 0.1.0.
    - Done when `npm run check` passes.
 2. **Shapes.** (Done.) All types of the `.shp`, rings and holes, broken files, and the text of the `.prj`.
    - Done when each type written by GDAL gives the same geometry as GDAL reads.
-3. **Attributes, zips and GeoJSON, then 0.1.0.** (Done, but for the release.) The `.dbf` and `.cpg`, the set, the four zip adapters, and reading to GeoJSON.
+3. **Attributes, zips and GeoJSON, then 0.1.0.** (Done.) The `.dbf` and `.cpg`, the set, the four zip adapters, and reading to GeoJSON.
    - Done when the files of the Census Bureau and Natural Earth give the same features as `ogr2ogr`, with each adapter.
 4. **Reading a part.** `.shx`, ranges, `.qix`, and iterating.
    - Done when a small box of a large file reads only a small part of its bytes, and gives the features that GDAL gives.
