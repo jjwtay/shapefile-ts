@@ -12,8 +12,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@shapefile-ts/geojson": "0.4.0",
-    "@shapefile-ts/parser": "0.4.0",
+    "@shapefile-ts/geojson": "0.5.0",
+    "@shapefile-ts/parser": "0.5.0",
     "@types/geojson": "^7946.0.16",
     "@zip.js/zip.js": "^2.28.0",
     "fflate": "^0.8.4",
