@@ -5,8 +5,8 @@ import { utf8End } from "./utf8.js";
 /** Reads text in one encoding. */
 export interface Decoder {
   readonly encoding: string;
-  /** The text of the bytes from `start` to `end`. */
-  readonly decode: (bytes: Uint8Array, start: number, end: number) => string;
+  /** The text of the bytes from `start` to `end`. `limit` is where the room for it ends. */
+  readonly decode: (bytes: Uint8Array, start: number, end: number, limit?: number) => string;
 }
 
 /** The text up to the first byte that is not ASCII, and where that is. */

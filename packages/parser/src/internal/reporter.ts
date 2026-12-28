@@ -28,20 +28,37 @@ export function reporter(
   };
 }
 
+/** Tells `onReport` about an error with `errors: "report"`, and throws it again otherwise. */
+function onError(options: ErrorOptions, error: unknown): undefined {
+  if (options.errors !== "report" || !(error instanceof ShapefileError)) {
+    throw error;
+  }
+  const { reason, file, record, offset, message } = error;
+  options.onReport?.(
+    record === undefined
+      ? { reason, file, offset, message }
+      : { reason, file, record, offset, message },
+  );
+  return undefined;
+}
+
 /** Runs `read`. With `errors: "report"`, an error is told to `onReport`, and there is no result. */
 export function attempt<T>(options: ErrorOptions, read: () => T): T | undefined {
   try {
     return read();
   } catch (error) {
-    if (options.errors !== "report" || !(error instanceof ShapefileError)) {
-      throw error;
-    }
-    const { reason, file, record, offset, message } = error;
-    options.onReport?.(
-      record === undefined
-        ? { reason, file, offset, message }
-        : { reason, file, record, offset, message },
-    );
-    return undefined;
+    return onError(options, error);
+  }
+}
+
+/** The same as {@link attempt} for what is read in time. */
+export async function attemptAsync<T>(
+  options: ErrorOptions,
+  read: () => Promise<T>,
+): Promise<T | undefined> {
+  try {
+    return await read();
+  } catch (error) {
+    return onError(options, error);
   }
 }

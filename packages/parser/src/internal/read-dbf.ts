@@ -1,7 +1,15 @@
-import type { Attributes, Dbf, DbfRecord, ReadDbfOptions } from "../dbf-types.js";
+import type {
+  AttributeOptions,
+  Attributes,
+  Dbf,
+  DbfField,
+  DbfRecord,
+  ReadDbfOptions,
+} from "../dbf-types.js";
 import { bytesOf, viewOf } from "./bytes.js";
 import { chooseDecoder } from "./choose-decoder.js";
-import { readFields, readLayout } from "./dbf-header.js";
+import { type PlacedField, readFields, readLayout } from "./dbf-header.js";
+import type { Decoder } from "./decoder.js";
 import { valueReader } from "./dbf-value.js";
 import { attempt, reporter } from "./reporter.js";
 
@@ -16,6 +24,36 @@ export interface Table {
   readonly names: readonly string[];
 }
 
+/** Reads the row at `at`, or nothing when it is deleted and not marked. */
+export type ReadRow = (bytes: Uint8Array, at: number, number: number) => DbfRecord | undefined;
+
+/** How rows with these fields are read. */
+export function rowReader(
+  fields: readonly PlacedField[],
+  decoder: Decoder,
+  options: AttributeOptions,
+): ReadRow {
+  const readers = fields.map(
+    (field) => [field.name, valueReader(field, decoder, options)] as const,
+  );
+  return (bytes, at, number) => {
+    const isDeleted = bytes[at] === DELETED;
+    if (isDeleted && options.deleted !== "mark") {
+      return undefined;
+    }
+    const to = reporter(options, "dbf", at, number);
+    const attributes: Attributes = Object.fromEntries(
+      readers.map(([name, read]) => [name, read(bytes, at, to)]),
+    );
+    return isDeleted ? { number, deleted: true, attributes } : { number, attributes };
+  };
+}
+
+/** A field as the application gets it. */
+export function fieldOf({ name, type, width, decimals }: PlacedField): DbfField {
+  return { name, type, width, decimals };
+}
+
 /** Reads the rows, and how many there are with the deleted ones. */
 export function readTable(data: Uint8Array | ArrayBufferLike, options: ReadDbfOptions): Table {
   const bytes = bytesOf(data);
@@ -26,21 +64,14 @@ export function readTable(data: Uint8Array | ArrayBufferLike, options: ReadDbfOp
   const rowCount = Math.min(stated, present);
   const decoder = chooseDecoder(bytes, layout, rowCount, options, file);
   const fields = readFields(bytes, layout, decoder, file);
-  const readers = fields
-    .filter(({ isRead }) => isRead)
-    .map((field) => [field.name, valueReader(field, decoder, options)] as const);
+  const used = fields.filter(({ isRead }) => isRead);
+  const readRow = rowReader(used, decoder, options);
 
   const records: DbfRecord[] = [];
   for (let row = 0; row < rowCount; row += 1) {
-    const at = headerBytes + row * rowBytes;
-    const number = row + 1;
-    const isDeleted = bytes[at] === DELETED;
-    if (!isDeleted || options.deleted === "mark") {
-      const to = reporter(options, "dbf", at, number);
-      const attributes: Attributes = Object.fromEntries(
-        readers.map(([name, read]) => [name, read(bytes, at, to)]),
-      );
-      records.push(isDeleted ? { number, deleted: true, attributes } : { number, attributes });
+    const record = readRow(bytes, headerBytes + row * rowBytes, row + 1);
+    if (record !== undefined) {
+      records.push(record);
     }
   }
   if (present < stated) {
@@ -51,12 +82,12 @@ export function readTable(data: Uint8Array | ArrayBufferLike, options: ReadDbfOp
   }
   return {
     dbf: {
-      fields: fields.map(({ name, type, width, decimals }) => ({ name, type, width, decimals })),
+      fields: fields.map(fieldOf),
       encoding: decoder.encoding,
       records,
     },
     rowCount,
-    names: readers.map(([name]) => name),
+    names: used.map(({ name }) => name),
   };
 }
 

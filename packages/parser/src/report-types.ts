@@ -15,6 +15,9 @@
  *
  * Of a `.shp`:
  *
+ * - `missingIndex`: there is no `.shx`. It is made again from the `.shp`.
+ * - `wrongIndex`: the `.shx` does not fit the `.shp`, and is made again, or the
+ *   `.qix` does not fit, and is not used.
  * - `wrongVersion`: the header has another version than 1000.
  * - `wrongLength`: the header states another length than the file has. Of a
  *   `.dbf`: it states fewer rows, and only these are read.
@@ -44,6 +47,8 @@ export type ReportReason =
   | "inexactInteger"
   | "unknownEncoding"
   | "unexpectedAttributes"
+  | "missingIndex"
+  | "wrongIndex"
   | "wrongVersion"
   | "wrongLength"
   | "otherType"
@@ -61,7 +66,7 @@ export type ReportReason =
 export interface ShapefileReport {
   /** Why. A later version can add reasons, so handle one that you do not know as well. */
   readonly reason: ReportReason | (string & {});
-  /** Which file of the set it is about, by its extension: `"shp"` or `"dbf"`. */
+  /** Which file of the set it is about, by its extension, such as `"shp"`. */
   readonly file: string;
   /** The path of the file, when it was one of several. */
   readonly path?: string;

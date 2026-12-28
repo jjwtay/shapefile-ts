@@ -13,6 +13,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
+import { BOXES, INDEXED } from "./fixtures/boxes.ts";
 import { SOURCES } from "./fixtures/sources.ts";
 import { csvOf, TABLES, TYPES } from "./fixtures/tables.ts";
 
@@ -21,6 +22,7 @@ const IMAGE =
   "ghcr.io/osgeo/gdal@sha256:5a17c490fec60341b8c560265e0df28328bee270f1e545cd751c305cf4204c18";
 const SHAPES = fileURLToPath(new URL("../packages/parser/tests/fixtures/gdal/", import.meta.url));
 const DBF = fileURLToPath(new URL("../packages/parser/tests/fixtures/dbf/", import.meta.url));
+const PART = fileURLToPath(new URL("../packages/parser/tests/fixtures/part/", import.meta.url));
 const ZIPS = fileURLToPath(new URL("../packages/zip-adapter-testing/fixtures/", import.meta.url));
 
 const zips = globSync("*.zip", { cwd: ZIPS }).map((file) => path.basename(file, ".zip"));
@@ -33,6 +35,16 @@ const COMMANDS = [
   ...TABLES.map(
     ({ encoding }) =>
       `ogr2ogr -f "ESRI Shapefile" -lco ENCODING=${encoding} -lco SHPT=NONE ${encoding}.dbf ${encoding}.csv -oo EMPTY_STRING_AS_NULL=YES`,
+  ),
+  ...INDEXED.flatMap((name) => [
+    `ogr2ogr -f "ESRI Shapefile" indexed/${name}.shp /vsizip/${name}.zip -lco ENCODING=UTF-8`,
+    `ogrinfo indexed/${name}.shp -sql "CREATE SPATIAL INDEX ON ${name}" > /dev/null`,
+    `mv indexed/${name}.qix .`,
+  ]),
+  // The numbers of GDAL begin with 0.
+  ...BOXES.map(
+    ({ name, box }, i) =>
+      `ogr2ogr -f CSV box${i}.csv /vsizip/${name}.zip -spat ${box.join(" ")} -sql "SELECT FID AS id FROM ${name}"`,
   ),
   ...zips.map(
     (name) =>
@@ -55,7 +67,7 @@ try {
   }
   const user = `${process.getuid?.() ?? 0}:${process.getgid?.() ?? 0}`;
   const run = ["run", "--rm", "--network", "none", "--user", user, "-v", `${work}:/work`];
-  const script = ["set -e", ...COMMANDS].join("\n");
+  const script = ["set -e", "mkdir indexed", ...COMMANDS].join("\n");
   execFileSync("docker", [...run, "-w", "/work", IMAGE, "sh", "-c", script], { stdio: "inherit" });
   const keep = async (directory: string, files: readonly string[]): Promise<void> => {
     await mkdir(directory, { recursive: true });
@@ -71,6 +83,19 @@ try {
     DBF,
     TABLES.flatMap(({ encoding }) => [`${encoding}.dbf`, `${encoding}.cpg`]),
   );
+  await keep(
+    PART,
+    INDEXED.map((name) => `${name}.qix`),
+  );
+  const answers = await Promise.all(
+    BOXES.map(async ({ name, box }, i) => {
+      const [, ...ids] = (await readFile(path.join(work, `box${i}.csv`), "utf8"))
+        .trim()
+        .split("\n");
+      return { name, box, numbers: ids.map((id) => Number(id) + 1) };
+    }),
+  );
+  await writeFile(path.join(PART, "boxes.json"), `${JSON.stringify(answers)}\n`);
   for (const name of zips) {
     const json = await readFile(path.join(work, `${name}.json`));
     await writeFile(path.join(ZIPS, `${name}.json.gz`), gzipSync(json, { level: 9 }));

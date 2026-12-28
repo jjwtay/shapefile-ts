@@ -17,7 +17,11 @@ export type CheckedOptions<A extends Attributes> = ReadShapefileOptions & {
   readonly isAttributes?: IsAttributes<A>;
 };
 
-function projectOf(options: ReadShapefileOptions, prj: string | undefined): Project | undefined {
+/** The function that converts positions, if there is one. */
+export function projectOf(
+  options: ReadShapefileOptions,
+  prj: string | undefined,
+): Project | undefined {
   return options.project ?? options.projectFrom?.(prj);
 }
 
@@ -39,6 +43,18 @@ function boxAround({ records }: Shp): Box | null {
   return west <= east ? [west, south, east, north] : null;
 }
 
+/** Reports when there are not as many rows as shapes. */
+export function compareCounts(shapes: number, rows: number, options: ReadShapefileOptions): void {
+  if (shapes !== rows) {
+    const [reason, file] =
+      shapes > rows ? (["missingAttributes", "dbf"] as const) : (["missingShape", "shp"] as const);
+    reporter(options, file, 0).report(
+      reason,
+      `There are ${shapes} shapes and ${rows} rows of attributes`,
+    );
+  }
+}
+
 /** Puts the shapes and the rows together by their numbers. */
 function joined(
   shp: Shp | undefined,
@@ -47,15 +63,8 @@ function joined(
 ): ShapefileRecord[] {
   const shapes = shp?.records ?? [];
   const rowCount = table?.rowCount ?? 0;
-  if (table !== undefined && shp !== undefined && shapes.length !== rowCount) {
-    const [reason, file] =
-      shapes.length > rowCount
-        ? (["missingAttributes", "dbf"] as const)
-        : (["missingShape", "shp"] as const);
-    reporter(options, file, 0).report(
-      reason,
-      `There are ${shapes.length} shapes and ${rowCount} rows of attributes`,
-    );
+  if (table !== undefined && shp !== undefined) {
+    compareCounts(shapes.length, rowCount, options);
   }
   const rows = new Map(table?.dbf.records.map((record) => [record.number, record]));
   const empty: Attributes = Object.fromEntries(table?.names.map((name) => [name, null]) ?? []);
@@ -73,20 +82,19 @@ function joined(
   return records;
 }
 
-function checked<A extends Attributes>(
-  records: readonly ShapefileRecord[],
+/** The record with the type of its attributes, or nothing when they are not as expected. */
+export function checkedRecord<A extends Attributes>(
+  record: ShapefileRecord,
   isAttributes: IsAttributes<A>,
   options: ReadShapefileOptions,
-): ShapefileRecord<A>[] {
-  return records.flatMap((record): ShapefileRecord<A>[] => {
-    const { attributes, number } = record;
-    if (isAttributes(attributes)) {
-      return [{ ...record, attributes }];
-    }
-    const { fail } = reporter(options, "dbf", 0, number);
-    attempt(options, () => fail("unexpectedAttributes", "its attributes are not as expected"));
-    return [];
-  });
+): ShapefileRecord<A> | undefined {
+  const { attributes, number } = record;
+  if (isAttributes(attributes)) {
+    return { ...record, attributes };
+  }
+  const { fail } = reporter(options, "dbf", 0, number);
+  attempt(options, () => fail("unexpectedAttributes", "its attributes are not as expected"));
+  return undefined;
 }
 
 /**
@@ -145,6 +153,9 @@ export function readShapefile<A extends Attributes>(
     fields: table?.dbf.fields ?? [],
     ...(table !== undefined && { encoding: table.dbf.encoding }),
     ...(prj !== undefined && { prj }),
-    records: isAttributes === undefined ? records : checked(records, isAttributes, options),
+    records:
+      isAttributes === undefined
+        ? records
+        : records.flatMap((record) => checkedRecord(record, isAttributes, options) ?? []),
   };
 }

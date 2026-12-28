@@ -17,7 +17,7 @@ A package that does nothing yet is `private`. The change that implements it remo
 - **Language:** TypeScript (strict mode enabled)
 - **Linter:** `oxlint`
 - **Formatter:** `oxfmt`
-- **Test Runner:** Vitest (with type-level tests via `expectTypeOf`)
+- **Test Runner:** Vitest (with type-level tests via `expectTypeOf`), in real browsers for what differs there (`tests/browser/*.browser.ts`)
 - **Bundler / Compiler:** `tsc` (per-package `tsconfig.build.json`)
 - **Code Generation:** `@xmlez/xsd-codegen` (types from XSD) and `@xmlez/xml-docs` (parsers from types), run by `npm run generate`. Only for `packages/metadata`, so milestone 7 of the plan adds the script, `generate:check` and `schemas/`
 
@@ -159,7 +159,8 @@ Before considering any task complete, verify that all of the following pass clea
 3. `npx oxlint` passes with 0 errors and 0 warnings.
 4. Type-checking (`tsc --noEmit` / `npm run typecheck`) passes with 0 type errors across all packages.
 5. `npm test` passes with 100% of new and existing tests green.
-6. `npm run build` succeeds cleanly for every package under `packages/*`.
-7. All `README.md` files (the root `README.md` and each `packages/*/README.md`) are updated to reflect any changes to packages, public APIs, CLI options, behavior, or examples.
-8. The documentation is rebuilt: `npm run docs:build` succeeds (every public export has a doc comment, and there are no dead links), and the guides in `docs/guide/` reflect any changes.
-9. A change that affects a published package (its API, behavior or generated output) has a changeset: run `npm run changeset` and commit the file it writes under `.changeset/`.
+6. `npm run test:browser` passes in Chromium, Firefox and WebKit. `npm run test:browser:docker` does the same where they cannot be installed.
+7. `npm run build` succeeds cleanly for every package under `packages/*`.
+8. All `README.md` files (the root `README.md` and each `packages/*/README.md`) are updated to reflect any changes to packages, public APIs, CLI options, behavior, or examples.
+9. The documentation is rebuilt: `npm run docs:build` succeeds (every public export has a doc comment, and there are no dead links), and the guides in `docs/guide/` reflect any changes.
+10. A change that affects a published package (its API, behavior or generated output) has a changeset: run `npm run changeset` and commit the file it writes under `.changeset/`.

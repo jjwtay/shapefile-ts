@@ -1,0 +1,92 @@
+import type { AttributeOptions, Attributes, DbfField, DbfRecord } from "../dbf-types.js";
+import type { OpenShapefileOptions, RangeSource, Signal } from "../open-types.js";
+import { viewOf } from "./bytes.js";
+import { guessingDecoder, namedDecoder } from "./choose-decoder.js";
+import { type PlacedField, readFields, readLayout } from "./dbf-header.js";
+import { readPieces } from "./pieces.js";
+import { rangeOf } from "./range.js";
+import { fieldOf, rowReader } from "./read-dbf.js";
+import { attempt, reporter } from "./reporter.js";
+
+/** The rows of a `.dbf` that is read in parts. */
+export interface OpenTable {
+  readonly count: number;
+  readonly fields: readonly DbfField[];
+  readonly encoding: string | undefined;
+  /** The attributes of a record that has no row. */
+  readonly empty: Attributes;
+  /** The rows with these numbers, in their order. Nothing for one that is deleted. */
+  readonly rows: (
+    numbers: readonly number[],
+    signal: Signal | null,
+  ) => AsyncGenerator<DbfRecord | undefined>;
+}
+
+/** The fields that are asked for. */
+function chosen(
+  fields: readonly PlacedField[],
+  names: readonly string[] | undefined,
+): readonly PlacedField[] {
+  const unknown = names?.find((name) => !fields.some((field) => field.name === name));
+  if (unknown !== undefined) {
+    throw new TypeError(`The .dbf has no field ${unknown}`);
+  }
+  return names === undefined ? fields : fields.filter(({ name }) => names.includes(name));
+}
+
+/** Opens a `.dbf`. Reads only its header. */
+export async function openTable(
+  source: RangeSource,
+  cpg: Uint8Array | undefined,
+  options: OpenShapefileOptions & AttributeOptions,
+): Promise<OpenTable> {
+  const read = rangeOf(source);
+  const file = reporter(options, "dbf", 0);
+  const start = await read(0, 32, null);
+  const headerBytes = start.length < 32 ? 0 : viewOf(start).getUint16(8, true);
+  const header = headerBytes > 32 ? await read(0, headerBytes, null) : start;
+  const layout = readLayout(viewOf(header), file);
+  const { rowCount: count, rowBytes, language } = layout;
+  const named = attempt(options, () =>
+    namedDecoder({ ...options, ...(cpg !== undefined && { cpg }) }, language, file),
+  );
+  const decoder =
+    named ??
+    guessingDecoder(() =>
+      file.report(
+        "guessedEncoding",
+        "Nothing says which encoding the text has. Each value is read as utf-8 or windows-1252",
+      ),
+    );
+  const fields = chosen(readFields(header, layout, decoder, file), options.fields);
+  const used = fields.filter(({ isRead }) => isRead);
+  const readRow = rowReader(used, decoder, options);
+  const empty: Attributes = Object.fromEntries(used.map(({ name }) => [name, null]));
+  return {
+    count,
+    fields: fields.map(fieldOf),
+    encoding: named?.encoding,
+    empty,
+    async *rows(numbers, signal) {
+      const pieces = numbers.map((number) => ({
+        offset: headerBytes + (number - 1) * rowBytes,
+        length: rowBytes,
+      }));
+      let i = 0;
+      for await (const group of readPieces(read, pieces, signal)) {
+        for (const bytes of group) {
+          const number = numbers[i] ?? 0;
+          const offset = pieces[i]?.offset ?? 0;
+          i += 1;
+          if (bytes.length === rowBytes) {
+            yield readRow(bytes, 0, number);
+          } else {
+            const { fail } = reporter(options, "dbf", offset, number);
+            attempt(options, () => fail("cutOff", "the file is cut off"));
+            yield { number, attributes: empty };
+          }
+        }
+      }
+    },
+  };
+}

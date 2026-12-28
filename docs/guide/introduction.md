@@ -2,7 +2,7 @@
 
 shapefile-ts is a set of TypeScript packages for shapefiles, the format of Esri that much geographic data is published in.
 
-Shapefiles are read, whole, also from zips, and converted to GeoJSON. Reading only a part, and writing, come next. The [plan](https://github.com/jjwtay/shapefile-ts/blob/main/PLAN.md) has what comes and in which order.
+Shapefiles are read, whole or only a part of a large one, also from zips, and converted to GeoJSON. Writing comes next. The [plan](https://github.com/jjwtay/shapefile-ts/blob/main/PLAN.md) has what comes and in which order.
 
 ```sh
 npm install @shapefile-ts/parser @shapefile-ts/geojson @shapefile-ts/zip-adapter-fflate
@@ -21,7 +21,7 @@ for (const shapefile of shapefiles) {
 
 | Package                                                                                                              | What it is for                                                                             |
 | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`@shapefile-ts/parser`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/parser)                           | Reads shapefiles: the shapes, attributes and coordinate system, from files or a zip.       |
+| [`@shapefile-ts/parser`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/parser)                           | Reads shapefiles, whole or in part: the shapes, attributes and coordinate system.          |
 | [`@shapefile-ts/geojson`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/geojson)                         | Converts shapefiles of @shapefile-ts/parser to GeoJSON.                                    |
 | [`@shapefile-ts/metadata`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/metadata)                       | Reads and writes the XML metadata of shapefiles, such as .shp.xml. It does nothing yet.    |
 | [`@shapefile-ts/zip-adapter-fflate`](https://github.com/jjwtay/shapefile-ts/tree/main/packages/zip-adapter-fflate)   | Zip adapter for @shapefile-ts/parser backed by fflate: reads and writes zipped shapefiles. |

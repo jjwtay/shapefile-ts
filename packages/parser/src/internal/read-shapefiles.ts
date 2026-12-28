@@ -1,5 +1,4 @@
 import type { Attributes } from "../dbf-types.js";
-import type { ShapefileReport } from "../report-types.js";
 import type {
   IsAttributes,
   NamedShapefile,
@@ -8,9 +7,9 @@ import type {
 } from "../set-types.js";
 import type { ZipEntry } from "../zip-types.js";
 import { bytesOf } from "./bytes.js";
-import { ShapefileError } from "./error.js";
-import { type FileSet, findSets } from "./find-sets.js";
+import { entryOf, type FileSet, findSets } from "./find-sets.js";
 import { type CheckedOptions, readShapefile } from "./read-shapefile.js";
+import { nameOfPath, unread, withPaths } from "./with-paths.js";
 
 const MAX_BYTES = 500_000_000;
 /** The files that are read. The others of a set are given as they are. */
@@ -46,46 +45,24 @@ async function readWithin(entry: ZipEntry, maxBytes: number): Promise<Uint8Array
   return bytes;
 }
 
-/** Adds the path of the file to a report. */
-function located({ byExtension }: FileSet, report: ShapefileReport): ShapefileReport {
-  const path = byExtension.get(report.file)?.path;
-  return path === undefined ? report : { ...report, path };
-}
-
 async function readSet<A extends Attributes>(
   set: FileSet,
   options: CheckedOptions<A>,
   maxBytes: number,
 ): Promise<NamedShapefile | undefined> {
   const { path, byExtension } = set;
-  const onReport = (report: ShapefileReport): void => options.onReport?.(located(set, report));
   const contents = await Promise.all(
     READ.map(async (extension) => {
       const entry = byExtension.get(extension);
       return entry === undefined ? [] : [[extension, await readWithin(entry, maxBytes)] as const];
     }),
   );
-  try {
-    return {
-      name: path.slice(path.lastIndexOf("/") + 1),
-      path,
-      ...readShapefile(Object.fromEntries(contents.flat()), { ...options, onReport }),
-      files: [...byExtension]
-        .filter(([extension]) => !READ.some((read) => read === extension))
-        .map(([, entry]) => entry),
-    };
-  } catch (error) {
-    if (!(error instanceof ShapefileError)) {
-      throw error;
-    }
-    const { reason, file, record, offset, message } = error;
-    const report = { reason, file, offset, message, ...(record !== undefined && { record }) };
-    if (options.errors !== "report") {
-      throw new ShapefileError(located(set, report));
-    }
-    onReport(report);
-    return undefined;
-  }
+  return withPaths(byExtension, options, (located) => ({
+    name: nameOfPath(path),
+    path,
+    ...readShapefile(Object.fromEntries(contents.flat()), { ...options, ...located }),
+    files: unread(byExtension, READ),
+  }));
 }
 
 /**
@@ -126,7 +103,7 @@ export async function readShapefiles<A extends Attributes>(
   const maxBytes = isZip ? (options.maxBytes ?? MAX_BYTES) : Infinity;
   const read: NamedShapefile[] = [];
   // One after the other, so that the files of only one are in memory at a time.
-  for (const set of findSets(files)) {
+  for (const set of findSets(Array.from(files, entryOf))) {
     const shapefile = await readSet(set, options, maxBytes);
     if (shapefile !== undefined) {
       read.push(shapefile);

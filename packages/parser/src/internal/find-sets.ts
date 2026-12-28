@@ -2,11 +2,11 @@ import type { SourceFile } from "../set-types.js";
 import type { ZipEntry, ZipFile } from "../zip-types.js";
 
 /** The files of one shapefile. */
-export interface FileSet {
+export interface FileSet<T = ZipEntry> {
   /** The path of its files without the extension, as the `.shp` has it. */
   readonly path: string;
   /** The files by their extension in lower case, such as `shp` and `shp.xml`. */
-  readonly byExtension: ReadonlyMap<string, ZipEntry>;
+  readonly byExtension: ReadonlyMap<string, T>;
 }
 
 /** Whether the file has its bytes, and not a function that reads them. */
@@ -15,7 +15,7 @@ function isRead(file: ZipEntry | ZipFile): file is ZipFile {
 }
 
 /** The file with its path, and a function that reads it. */
-function entryOf(file: SourceFile): ZipEntry {
+export function entryOf(file: SourceFile): ZipEntry {
   if ("arrayBuffer" in file) {
     return { path: file.name, bytes: async () => new Uint8Array(await file.arrayBuffer()) };
   }
@@ -45,8 +45,8 @@ function nameOf(path: string, names: ReadonlySet<string>): string | undefined {
  * Finds the files that belong together: those with the name of a `.shp`, or of
  * a `.dbf`, in the same folder. Upper and lower case are the same.
  */
-export function findSets(files: Iterable<SourceFile>): FileSet[] {
-  const entries = Array.from(files, entryOf).filter(({ path }) => !isOfMacOs(path));
+export function findSets<T extends { readonly path: string }>(files: readonly T[]): FileSet<T>[] {
+  const entries = files.filter(({ path }) => !isOfMacOs(path));
   const paths = new Map<string, string>();
   for (const { path } of entries) {
     const [, name, extension] = MAIN.exec(path) ?? [];
@@ -60,7 +60,7 @@ export function findSets(files: Iterable<SourceFile>): FileSet[] {
   }
   const names = new Set(paths.keys());
   const sets = new Map(
-    Array.from(paths, ([key, path]) => [key, { path, byExtension: new Map<string, ZipEntry>() }]),
+    Array.from(paths, ([key, path]) => [key, { path, byExtension: new Map<string, T>() }]),
   );
   for (const entry of entries) {
     const path = entry.path.toLowerCase();
