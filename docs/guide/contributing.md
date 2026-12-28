@@ -22,6 +22,12 @@ npm run changeset   # describe a change for the next release
 
 It is `private`. The change that implements it removes that and its override in `.oxlintrc.json`, adds it to `docs/scripts/api/packages.ts`, and gives it a page in `docs/packages/`. A test checks that every published package is in the API reference.
 
+## Test fixtures
+
+`packages/parser/tests/fixtures/gdal/` has a shapefile of each type that GDAL wrote, and beside it what GDAL reads from it. They are committed, so the tests need no GDAL. `npm run fixtures` makes them again from `scripts/fixtures/sources.ts`, with Docker and a release of GDAL that is pinned in `scripts/fixtures.ts`.
+
+Files that break the rules are made by the tests, with `packages/parser/tests/support/build-shp.ts`.
+
 ## Releasing
 
 All `@shapefile-ts/*` packages share one version, managed with [changesets](https://github.com/changesets/changesets):

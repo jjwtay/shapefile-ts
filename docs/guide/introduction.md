@@ -2,7 +2,7 @@
 
 shapefile-ts is a set of TypeScript packages for shapefiles, the format of Esri that much geographic data is published in.
 
-**Nothing works yet, and nothing is on npm.** The repository is set up, and the [plan](https://github.com/jjwtay/shapefile-ts/blob/main/PLAN.md) has what comes and in which order.
+**Nothing is on npm yet.** `@shapefile-ts/parser` reads the shapes and the coordinate system. The [plan](https://github.com/jjwtay/shapefile-ts/blob/main/PLAN.md) has what comes and in which order.
 
 | Package                                                                                                              | What it is for                                                                             |
 | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |

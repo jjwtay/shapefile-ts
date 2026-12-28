@@ -10,6 +10,9 @@ hero:
       text: Introduction
       link: /guide/introduction
     - theme: alt
+      text: "@shapefile-ts/parser"
+      link: /packages/parser
+    - theme: alt
       text: The plan
       link: https://github.com/jjwtay/shapefile-ts/blob/main/PLAN.md
     - theme: alt
