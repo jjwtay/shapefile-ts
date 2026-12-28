@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { readShp, ShapefileError, type ShpReport } from "../src/index.js";
+import { readShp, ShapefileError, type ShapefileReport } from "../src/index.js";
 import { content, poly, shp } from "./support/build-shp.js";
 
 const point = (x: number, y: number) => content(["int", [1]], ["double", [x, y]]);
 
 /** Reads with `errors: "report"`: the types of the shapes, and the reasons of the reports. */
 function read(bytes: Uint8Array) {
-  const reports: ShpReport[] = [];
+  const reports: ShapefileReport[] = [];
   const { records } = readShp(bytes, {
     errors: "report",
     onReport: (report) => reports.push(report),
@@ -172,7 +172,7 @@ it("says where the error is", () => {
 });
 
 it("always reports what it repairs, also with errors: throw", () => {
-  const reports: ShpReport[] = [];
+  const reports: ShapefileReport[] = [];
   readShp(shp(1, [point(1, 2)], { version: 1 }), { onReport: (report) => reports.push(report) });
   expect(reports).toHaveLength(1);
 });

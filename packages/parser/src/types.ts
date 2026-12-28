@@ -1,4 +1,5 @@
 /** The types of what is read from a `.shp`. */
+import type { ErrorOptions } from "./report-types.js";
 
 /** West, south, east and north: x first, whatever the `.prj` says. */
 export type Box = readonly [west: number, south: number, east: number, north: number];
@@ -104,61 +105,11 @@ export interface Shp {
   readonly records: readonly ShpRecord[];
 }
 
-/**
- * Why there is a {@link ShpReport} or a {@link ShapefileError}. The first four
- * are errors, and the others are repaired, or read as they are.
- *
- * - `notShapefile`: it is not a `.shp`. Always thrown.
- * - `unknownType`: the shape has a type that does not exist.
- * - `invalidRecord`: the counts or offsets of the record cannot be right.
- * - `cutOff`: the file ends within a record. The records before it are given.
- * - `wrongVersion`: the header has another version than 1000.
- * - `wrongLength`: the header states another length than the file has.
- * - `otherType`: the shape has another type than the file. It is given as it is.
- * - `emptyPart`: a part has no positions. It is left out.
- * - `noPoints`: the shape has no positions, or no parts. It is given as `null`.
- * - `notANumber`: a position is not a number. A point is given as `null`, and
- *   other shapes as they are.
- */
-export type ShpReportReason =
-  | "notShapefile"
-  | "unknownType"
-  | "invalidRecord"
-  | "cutOff"
-  | "wrongVersion"
-  | "wrongLength"
-  | "otherType"
-  | "emptyPart"
-  | "noPoints"
-  | "notANumber";
-
-/** Something in a file that is not as it should be. */
-export interface ShpReport {
-  /** Why. A later version can add reasons, so handle one that you do not know as well. */
-  readonly reason: ShpReportReason | (string & {});
-  /** The number of the record, from 1. Left out for the file as a whole. */
-  readonly record?: number;
-  /** Where the record, or the file, begins, in bytes. */
-  readonly offset: number;
-  /** What it is, for people. */
-  readonly message: string;
-}
-
 /** Converts a position, such as with `proj4`. x comes first, before and after. */
 export type Project = (x: number, y: number) => readonly [x: number, y: number];
 
 /** How {@link readShp} reads. */
-export interface ReadShpOptions {
-  /**
-   * What happens to a record that cannot be read: `"throw"` throws a
-   * {@link ShapefileError}, and `"report"` gives the record without a shape and
-   * tells `onReport`.
-   *
-   * @defaultValue `"throw"`
-   */
-  readonly errors?: "throw" | "report";
-  /** Called for all that is repaired or left out, whatever `errors` is. */
-  readonly onReport?: (report: ShpReport) => void;
+export interface ReadShpOptions extends ErrorOptions {
   /** Converts every position. Z and M stay as they are. */
   readonly project?: Project;
 }

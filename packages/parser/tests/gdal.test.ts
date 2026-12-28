@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { readShp, type ShpReport } from "../src/index.js";
+import { readShp, type ShapefileReport } from "../src/index.js";
 import { geometryOf, parseWkt, wktOf } from "./support/wkt.js";
 
 const directory = fileURLToPath(new URL("./fixtures/gdal/", import.meta.url));
@@ -27,7 +27,7 @@ describe("the shapes that GDAL writes", () => {
   });
 
   it.each(names)("are read as GDAL reads them: %s", (name) => {
-    const reports: ShpReport[] = [];
+    const reports: ShapefileReport[] = [];
     const { records } = readShp(readFileSync(path.join(directory, `${name}.shp`)), {
       onReport: (report) => reports.push(report),
     });

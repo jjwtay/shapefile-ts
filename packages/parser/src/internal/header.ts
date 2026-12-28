@@ -31,15 +31,15 @@ function readRange(view: DataView, at: number): Range {
 /** Reads the first 100 bytes. */
 export function readHeader(view: DataView, { report, fail }: Reporter): ReadHeader {
   if (view.byteLength < HEADER_BYTES) {
-    return fail("notShapefile", `A .shp has at least ${HEADER_BYTES} bytes`);
+    return fail("wrongFormat", `A .shp has at least ${HEADER_BYTES} bytes`);
   }
   if (view.getInt32(0) !== FILE_CODE) {
-    return fail("notShapefile", `A .shp begins with the number ${FILE_CODE}`);
+    return fail("wrongFormat", `A .shp begins with the number ${FILE_CODE}`);
   }
   const code = view.getInt32(32, true);
   const known = typeOfCode(code);
   if (known === undefined) {
-    return fail("notShapefile", `There is no shape type ${code}`);
+    return fail("wrongFormat", `There is no shape type ${code}`);
   }
   const version = view.getInt32(28, true);
   if (version !== VERSION) {
