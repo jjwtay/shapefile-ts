@@ -9,15 +9,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "packages/geojson/src/index.ts",
-        "packages/metadata/src/index.ts",
-        "packages/zip-adapter-testing/src/index.ts",
-        "packages/zip-adapter-fflate/src/index.ts",
-        "packages/zip-adapter-jszip/src/index.ts",
-        "packages/zip-adapter-unzipit/src/index.ts",
-        "packages/zip-adapter-zip-js/src/index.ts"
-      ],
+      "files": ["packages/metadata/src/index.ts"],
       "rules": {
         "unicorn/require-module-specifiers": "off"
       }

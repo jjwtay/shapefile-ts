@@ -3,7 +3,7 @@ import { viewOf } from "./bytes.js";
 import { readBox } from "./header.js";
 import { isNoData, readDoubles, readMeasures } from "./numbers.js";
 import { readParts } from "./parts.js";
-import { projectPositions } from "./project.js";
+import { projected, projectPositions } from "./project.js";
 import type { Reporter } from "./reporter.js";
 import { type TypeOfCode, typeOfCode } from "./shape-types.js";
 
@@ -41,13 +41,13 @@ function readCount({ view, to }: Content, at: number, what: string): number {
 function readPoint(content: Content): PointShape | null {
   const { bytes, view, of, project, to } = content;
   need(content, of.hasZ ? 28 : 20);
-  let [x, y] = [view.getFloat64(4, true), view.getFloat64(12, true)];
+  let [x, y]: readonly [number, number] = [view.getFloat64(4, true), view.getFloat64(12, true)];
+  if (project !== undefined && !Number.isNaN(x) && !Number.isNaN(y)) {
+    [x, y] = projected(project, x, y);
+  }
   if (Number.isNaN(x) || Number.isNaN(y)) {
     to.report("notANumber", "its position is not a number");
     return null;
-  }
-  if (project !== undefined) {
-    [x, y] = project(x, y);
   }
   const measureAt = of.hasZ ? 28 : 20;
   const m =
@@ -74,13 +74,14 @@ function readPositions(content: Content, at: number, count: number): Positions |
     return null;
   }
   const positions = readDoubles(bytes, at, 2 * count);
+  const box = project === undefined ? readBox(view, 4) : projectPositions(positions, project);
   if (positions.some(Number.isNaN)) {
     to.report("notANumber", "some of its positions are not numbers");
   }
   const m =
     of.hasM && bytes.length >= mAt + listBytes ? readMeasures(bytes, mAt + 16, count) : undefined;
   return {
-    box: project === undefined ? readBox(view, 4) : projectPositions(positions, project),
+    box,
     positions,
     ...(of.hasZ && { z: readDoubles(bytes, zAt + 16, count) }),
     ...(m !== undefined && { m }),

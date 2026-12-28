@@ -1,8 +1,7 @@
 {
   "name": "@shapefile-ts/geojson",
   "version": "0.0.0",
-  "private": true,
-  "description": "Converts shapefiles of @shapefile-ts/parser to GeoJSON and back.",
+  "description": "Converts shapefiles of @shapefile-ts/parser to GeoJSON.",
   "keywords": [
     "converter",
     "geojson",
@@ -40,6 +39,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "prepack": "node ../../scripts/source-condition.ts strip",
     "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "dependencies": {
+    "@types/geojson": "^7946.0.16"
   },
   "peerDependencies": {
     "@shapefile-ts/parser": "^0.0.0"

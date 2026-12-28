@@ -1,46 +1,46 @@
-import type { ReadShpOptions, ShpReport, ShpReportReason } from "../types.js";
+import type { ErrorOptions, ReportReason, ShapefileReport } from "../report-types.js";
 import { ShapefileError } from "./error.js";
 
-/** Tells what is wrong with one record, or with the file. */
+/** Tells what is wrong with one record, or with a file. */
 export interface Reporter {
   /** Tells `onReport` about something that does not keep the record from being read. */
-  readonly report: (reason: ShpReportReason, message: string) => void;
+  readonly report: (reason: ReportReason, message: string) => void;
   /** Throws, since the record cannot be read. */
-  readonly fail: (reason: ShpReportReason, message: string) => never;
+  readonly fail: (reason: ReportReason, message: string) => never;
 }
 
-function reportOf(
-  reason: ShpReportReason,
-  message: string,
+/** A reporter for the record at `offset` of a file, or for the file when there is no number. */
+export function reporter(
+  options: ErrorOptions,
+  file: string,
   offset: number,
   record?: number,
-): ShpReport {
-  return record === undefined
-    ? { reason, offset, message }
-    : { reason, record, offset, message: `Record ${record}: ${message}` };
-}
-
-/** A reporter for the record at `offset`, or for the file when it has no number. */
-export function reporter(options: ReadShpOptions, offset: number, record?: number): Reporter {
+): Reporter {
+  const reportOf = (reason: ReportReason, message: string): ShapefileReport =>
+    record === undefined
+      ? { reason, file, offset, message }
+      : { reason, file, record, offset, message: `Record ${record}: ${message}` };
   return {
-    report: (reason, message) => options.onReport?.(reportOf(reason, message, offset, record)),
+    report: (reason, message) => options.onReport?.(reportOf(reason, message)),
     fail: (reason, message) => {
-      throw new ShapefileError(reportOf(reason, message, offset, record));
+      throw new ShapefileError(reportOf(reason, message));
     },
   };
 }
 
 /** Runs `read`. With `errors: "report"`, an error is told to `onReport`, and there is no result. */
-export function attempt<T>(options: ReadShpOptions, read: () => T): T | undefined {
+export function attempt<T>(options: ErrorOptions, read: () => T): T | undefined {
   try {
     return read();
   } catch (error) {
     if (options.errors !== "report" || !(error instanceof ShapefileError)) {
       throw error;
     }
-    const { reason, record, offset, message } = error;
+    const { reason, file, record, offset, message } = error;
     options.onReport?.(
-      record === undefined ? { reason, offset, message } : { reason, record, offset, message },
+      record === undefined
+        ? { reason, file, offset, message }
+        : { reason, file, record, offset, message },
     );
     return undefined;
   }

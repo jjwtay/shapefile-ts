@@ -1,6 +1,7 @@
 /**
- * Public API entry point for @shapefile-ts/zip-adapter-testing. Re-exports only.
- *
- * It exports nothing yet: see milestone 3 of PLAN.md.
+ * Entry point of @shapefile-ts/zip-adapter-testing. Re-exports only.
  */
-export {};
+export { describeZipAdapter } from "./internal/describe.js";
+export { describeRealFiles } from "./internal/describe-real-files.js";
+export { describeZipStreams } from "./internal/describe-streams.js";
+export { describeZipWriter } from "./internal/describe-writer.js";

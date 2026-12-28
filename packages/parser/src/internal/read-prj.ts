@@ -1,11 +1,5 @@
 import { bytesOf } from "./bytes.js";
-
-// The build has neither the DOM nor the Node types. `TextDecoder` is in every
-// browser, worker and runtime.
-declare const TextDecoder: new (
-  label: string,
-  options?: { readonly fatal: boolean },
-) => { decode(bytes: Uint8Array): string };
+import { decodeText } from "./text.js";
 
 /**
  * Reads the text of a `.prj` or `.qpj`: the coordinate system in WKT, as
@@ -25,12 +19,5 @@ declare const TextDecoder: new (
  * ```
  */
 export function readPrj(data: Uint8Array | ArrayBufferLike): string {
-  const bytes = bytesOf(data);
-  let text: string;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    text = new TextDecoder("windows-1252").decode(bytes);
-  }
-  return text.replaceAll("\0", "").trim();
+  return decodeText(bytesOf(data));
 }

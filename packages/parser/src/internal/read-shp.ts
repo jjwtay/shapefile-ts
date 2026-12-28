@@ -60,7 +60,7 @@ function isPadding(view: DataView, at: number): boolean {
 export function readShp(data: Uint8Array | ArrayBufferLike, options: ReadShpOptions = {}): Shp {
   const bytes = bytesOf(data);
   const view = viewOf(bytes);
-  const file = reporter(options, 0);
+  const file = reporter(options, "shp", 0);
   const { header, statedBytes } = readHeader(view, file);
   const records: ShpRecord[] = [];
   let at = HEADER_BYTES;
@@ -71,7 +71,7 @@ export function readShp(data: Uint8Array | ArrayBufferLike, options: ReadShpOpti
     if (isPadding(view, at) || (at >= statedBytes && !isRecord(view, at, number))) {
       break;
     }
-    const to = reporter(options, offset, number);
+    const to = reporter(options, "shp", offset, number);
     const contentAt = at + RECORD_HEADER_BYTES;
     const size = contentAt <= bytes.length ? view.getInt32(at + 4) * 2 : 0;
     const end = contentAt + size;

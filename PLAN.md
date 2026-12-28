@@ -1,6 +1,6 @@
 # Plan
 
-Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 and 2 are done: `@shapefile-ts/parser` reads the shapes. The [decisions](#decisions) are at the end.
+Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 to 3 are done: whole shapefiles are read, also from zips, and converted to GeoJSON. The [decisions](#decisions) are at the end.
 
 ## Recommendation
 
@@ -62,10 +62,8 @@ import { readShapefiles } from "@shapefile-ts/parser";
 import { fflateAdapter } from "@shapefile-ts/zip-adapter-fflate";
 
 const [roads] = await readShapefiles(bytes, { zip: fflateAdapter });
-roads.records[0]; // { number: 1, geometry, attributes }
+roads.records[0]; // { number: 1, shape, attributes }
 ```
-
-The names in this example are a proposal.
 
 ## Features
 
@@ -148,7 +146,7 @@ All that is needed to be complete. The number is the [milestone](#milestones).
 | Zips written                                                                                                       | 5         |
 | `errors: "throw"` or `"report"`, and `onReport` for all that is left out or repaired, as in `xmlez`                | 2         |
 | Limits: `maxBytes` for the content of zips, and counts checked against the size of the file before memory is taken | 2         |
-| Attributes typed by the application, `readShapefiles<Road>()`, with a guard that checks them                       | 3         |
+| Attributes typed by the application, with a guard that checks them                                                 | 3         |
 | GeoJSON to and from, with holes, Z, and rings wound as RFC 7946 says                                               | 3, 5      |
 | Mixed GeoJSON split into one shapefile for each kind of geometry, since a shapefile has only one                   | 5         |
 | An error for files that would be too large: 2 GB                                                                   | 5         |
@@ -196,7 +194,7 @@ Milestones 1 to 3 make 0.1.0.
    - Done when `npm run check` passes.
 2. **Shapes.** (Done.) All types of the `.shp`, rings and holes, broken files, and the text of the `.prj`.
    - Done when each type written by GDAL gives the same geometry as GDAL reads.
-3. **Attributes, zips and GeoJSON, then 0.1.0.** The `.dbf` and `.cpg`, the set, the four zip adapters, and reading to GeoJSON.
+3. **Attributes, zips and GeoJSON, then 0.1.0.** (Done, but for the release.) The `.dbf` and `.cpg`, the set, the four zip adapters, and reading to GeoJSON.
    - Done when the files of the Census Bureau and Natural Earth give the same features as `ogr2ogr`, with each adapter.
 4. **Reading a part.** `.shx`, ranges, `.qix`, and iterating.
    - Done when a small box of a large file reads only a small part of its bytes, and gives the features that GDAL gives.
@@ -213,7 +211,7 @@ After milestone 4, a plugin `@map-worker/shapefile` can draw large files in [map
 
 ## Risks
 
-- **`@rodeo.build/shapefile` moves quickly.** It is compared again before 0.1.0. If it has all of this by then, building on it is the better choice.
+- **`@rodeo.build/shapefile` moves quickly.** It was compared again on December 28, 2026, before 0.1.0, and was still at 0.2.0. It is compared again before each milestone. If it has all of this by then, building on it is the better choice.
 - **Another repository to maintain,** with one more copy of the shared tooling, and one more library to check for each release of `xmlez`.
 - **`.sbn` is only known from the work of others.** It can be left out without loss: `.qix` or the boxes of the records do the same.
 
