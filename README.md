@@ -2,7 +2,7 @@
 
 Shapefiles for TypeScript, in browsers, workers and Node.js.
 
-Shapefiles are read, whole, also from zips, and converted to GeoJSON. Reading only a part, and writing, come next. The [plan](PLAN.md) has what comes and in which order.
+Shapefiles are read, whole or only a part of a large one, also from zips, and converted to GeoJSON. Writing comes next. The [plan](PLAN.md) has what comes and in which order.
 
 ```sh
 npm install @shapefile-ts/parser @shapefile-ts/geojson @shapefile-ts/zip-adapter-fflate
@@ -23,7 +23,7 @@ for (const shapefile of shapefiles) {
 
 | Package                                                             | What it is for                                                                             |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`@shapefile-ts/parser`](packages/parser)                           | Reads shapefiles: the shapes, attributes and coordinate system, from files or a zip.       |
+| [`@shapefile-ts/parser`](packages/parser)                           | Reads shapefiles, whole or in part: the shapes, attributes and coordinate system.          |
 | [`@shapefile-ts/geojson`](packages/geojson)                         | Converts shapefiles of @shapefile-ts/parser to GeoJSON.                                    |
 | [`@shapefile-ts/metadata`](packages/metadata)                       | Reads and writes the XML metadata of shapefiles, such as .shp.xml. It does nothing yet.    |
 | [`@shapefile-ts/zip-adapter-fflate`](packages/zip-adapter-fflate)   | Zip adapter for @shapefile-ts/parser backed by fflate: reads and writes zipped shapefiles. |
@@ -38,12 +38,13 @@ Zip libraries stay outside: the application gives the parser the one it uses, th
 ```sh
 npm install
 npm test            # vitest: runtime and type-level tests
+npm run test:browser # what differs in a browser (test:browser:docker where it has no browsers)
 npm run typecheck   # tsc --noEmit for every package and the scripts
 npm run lint        # oxlint, zero warnings
 npm run format      # oxfmt
 npm run build       # tsc -> packages/*/dist
 npm run docs:build  # the documentation site, into docs/.vitepress/dist
-npm run check       # all of the above, as CI runs them
+npm run check       # all of the above but test:browser
 npm run changeset   # describe a change for the next release
 ```
 

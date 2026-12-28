@@ -6,10 +6,10 @@ import { attempt, reporter } from "./reporter.js";
 import { typeOfCode } from "./shape-types.js";
 
 /** Before each record: its number and the length of its content. */
-const RECORD_HEADER_BYTES = 8;
+export const RECORD_HEADER_BYTES = 8;
 
 /** Whether what begins at `at`, after the end that the header states, still is record `number`. */
-function isRecord(view: DataView, at: number, number: number): boolean {
+export function isRecord(view: DataView, at: number, number: number): boolean {
   const contentAt = at + RECORD_HEADER_BYTES;
   if (contentAt + 4 > view.byteLength || view.getInt32(at) !== number) {
     return false;

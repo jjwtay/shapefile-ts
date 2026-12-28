@@ -2,7 +2,7 @@
 
 Reads shapefiles in browsers, workers and Node.js, without dependencies.
 
-It reads the shapes (`.shp`), the attributes (`.dbf` with its `.cpg`), the coordinate system (`.prj`), and zips. Reading only a part, and writing, come next: see the [plan](../../PLAN.md#milestones).
+It reads the shapes (`.shp`), the attributes (`.dbf` with its `.cpg`), the coordinate system (`.prj`), and zips, whole or [only a part](#read-a-part-of-a-large-file). Writing comes next: see the [plan](../../PLAN.md#milestones).
 
 ```sh
 npm install @shapefile-ts/parser
@@ -64,6 +64,76 @@ cities?.records[0]?.attributes.POP; // number
 ```
 
 A record that it does not accept is [an error](#files-with-errors).
+
+## Read a part of a large file
+
+`openShapefile` reads the headers, and then only the records that you ask for:
+
+```ts
+import { openShapefile } from "@shapefile-ts/parser";
+
+const roads = await openShapefile({ shp, shx, dbf, cpg, prj, qix });
+roads.count; // 1250000
+
+const road = await roads.record(1000);
+for await (const { shape, attributes } of roads.records({ box: [7, 46, 8, 47] })) {
+  // as they are read
+}
+```
+
+Each file is its bytes, a `Blob` or `File`, or a function that reads a range. `openShapefiles` finds the files that belong together in a list, such as those of an `<input>`:
+
+```ts
+const [roads] = await openShapefiles(input.files ?? []);
+```
+
+`records` takes:
+
+- **`box`:** only the records whose box touches it, in the coordinates of the file, before `project`. A box is larger than its shape, so some shapes only come near.
+- **`numbers`:** only these records, in this order.
+- **`signal`:** an `AbortSignal` that stops the reading. To leave the loop with `break` stops it too.
+
+The option `fields` of `openShapefile` names the fields to read, and the others are those of `readShapefile`.
+
+### From a server
+
+This package does not fetch. Give it a function that does, from a server that answers range requests:
+
+```ts
+import type { ReadRange } from "@shapefile-ts/parser";
+
+function httpRange(url: string): ReadRange {
+  return async (offset, length, signal) => {
+    const headers = { Range: `bytes=${offset}-${offset + length - 1}` };
+    const response = await fetch(url, { headers, signal });
+    if (response.status === 416) {
+      return new Uint8Array(0); // after the end of the file
+    }
+    if (response.status !== 206) {
+      await response.body?.cancel();
+      throw new Error(`${url} answered ${response.status}, and not with a range`);
+    }
+    return response.arrayBuffer();
+  };
+}
+
+const roads = await openShapefile({
+  shp: httpRange("https://example.com/roads.shp"),
+  shx: httpRange("https://example.com/roads.shx"),
+  dbf: httpRange("https://example.com/roads.dbf"),
+});
+```
+
+Records that are close to each other come with one request. A zip cannot be read in parts: unpack it first.
+
+### The index files
+
+- **`.shx`** has the place of each record. Without it, or when it does not fit the `.shp`, the whole `.shp` is walked through once, with a report.
+- **`.qix`** is the spatial index of MapServer and GDAL. Without it, the first search in a box looks at the box of every record, and later ones remember them. For a large file on a server, make one: `ogrinfo roads.shp -sql "CREATE SPATIAL INDEX ON roads"`. One that does not fit is not used, with a report. The `.sbn` of ArcGIS is not read yet.
+
+### Encodings without a `.cpg`
+
+`readShapefile` looks at all of the text to guess the encoding when no file names it. That is not possible here, so each value is UTF-8 when it can be, and Windows-1252 otherwise. `encoding` is left out then.
 
 ## Attributes
 

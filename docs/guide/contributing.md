@@ -7,16 +7,19 @@ shapefile-ts is an npm workspaces monorepo: every package lives in `packages/*`,
 ```sh
 npm install
 npm test            # vitest: runtime and type-level tests
+npm run test:browser # what differs in a browser, in Chromium, Firefox and WebKit
 npm run typecheck   # tsc --noEmit for every package and the scripts
 npm run lint        # oxlint, zero warnings
 npm run format      # oxfmt
 npm run build       # tsc -> packages/*/dist
 npm run docs:build  # the documentation site, into docs/.vitepress/dist
-npm run check       # all of the above, as CI runs them
+npm run check       # all of the above but test:browser
 npm run changeset   # describe a change for the next release
 ```
 
-`.github/workflows/ci.yml` runs `npm run check` on every pull request and on every push to `main`.
+The browsers are needed once: `npx playwright install --only-shell chromium firefox webkit`. On a system that Playwright does not support, `npm run test:browser:docker` runs the tests in its image.
+
+`.github/workflows/ci.yml` runs `npm run check` and the tests in each browser on every pull request and on every push to `main`.
 
 ## A package that does nothing yet
 
@@ -25,6 +28,8 @@ It is `private`. The change that implements it removes that and its override in 
 ## Test fixtures
 
 `packages/parser/tests/fixtures/gdal/` has a shapefile of each type that GDAL wrote, and beside it what GDAL reads from it. They are committed, so the tests need no GDAL. `npm run fixtures` makes them again from `scripts/fixtures/sources.ts`, with Docker and a release of GDAL that is pinned in `scripts/fixtures.ts`.
+
+`tests/fixtures/part/` has the `.qix` files that GDAL made, and which records it finds in some boxes.
 
 Files that break the rules are made by the tests, with `packages/parser/tests/support/build-shp.ts`.
 

@@ -94,7 +94,7 @@ export function valueReader(
     return (bytes, rowAt) => {
       const start = rowAt + offset;
       const end = endOfText(bytes, start, start + width);
-      return end === start ? null : decoder.decode(bytes, start, end);
+      return end === start ? null : decoder.decode(bytes, start, end, start + width);
     };
   }
   const textAt = (bytes: Uint8Array, rowAt: number): string => {

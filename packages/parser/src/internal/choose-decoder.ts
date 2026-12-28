@@ -45,6 +45,12 @@ function* textsOf(
   }
 }
 
+/** Whether text can be UTF-8. It can only be cut within a character where it fills its room. */
+function isUtf8Text(bytes: Uint8Array, start: number, end: number, limit: number): boolean {
+  const whole = utf8End(bytes, start, end);
+  return whole === end || (whole !== -1 && end === limit);
+}
+
 /** Whether there is text that is not ASCII, and whether all of it can be UTF-8. */
 function lookAtText(
   bytes: Uint8Array,
@@ -56,9 +62,7 @@ function lookAtText(
     for (let at = start; at < end; at += 1) {
       if ((bytes[at] ?? 0) >= 0x80) {
         isAscii = false;
-        // Text can only be cut within a character where it fills its room.
-        const whole = utf8End(bytes, at, end);
-        if (whole === -1 || (whole < end && end < limit)) {
+        if (!isUtf8Text(bytes, at, end, limit)) {
           return { isAscii, isUtf8: false };
         }
         break;
@@ -69,7 +73,7 @@ function lookAtText(
 }
 
 /** The decoder that the options or the files name. */
-function namedDecoder(
+export function namedDecoder(
   { encoding, cpg }: ReadDbfOptions,
   language: number,
   { fail }: Reporter,
@@ -81,6 +85,25 @@ function namedDecoder(
     return ofLanguage === undefined ? undefined : decoderOf(ofLanguage);
   }
   return decoderOf(encodingOfName(name)) ?? fail("unknownEncoding", `There is no encoding ${name}`);
+}
+
+/**
+ * A decoder that decides for each value, for when not all of the text is there to
+ * look at. `onGuess` is called the first time that it has to.
+ */
+export function guessingDecoder(onGuess: () => void): Decoder {
+  const [utf8, fallback] = [need(UTF8), need(FALLBACK)];
+  let hasGuessed = false;
+  return {
+    encoding: UTF8,
+    decode: (bytes, start, end, limit = end) => {
+      if (!hasGuessed && bytes.subarray(start, end).some((byte) => byte >= 0x80)) {
+        hasGuessed = true;
+        onGuess();
+      }
+      return (isUtf8Text(bytes, start, end, limit) ? utf8 : fallback).decode(bytes, start, end);
+    },
+  };
 }
 
 /** Finds the encoding of the text. */

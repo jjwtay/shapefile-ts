@@ -1,6 +1,6 @@
 # Plan
 
-Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 to 3 are done: whole shapefiles are read, also from zips, and converted to GeoJSON. The [decisions](#decisions) are at the end.
+Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 to 4 are done: shapefiles are read, whole or in part, also from zips, and converted to GeoJSON. The [decisions](#decisions) are at the end.
 
 ## Recommendation
 
@@ -196,7 +196,7 @@ Milestones 1 to 3 make 0.1.0.
    - Done when each type written by GDAL gives the same geometry as GDAL reads.
 3. **Attributes, zips and GeoJSON, then 0.1.0.** (Done.) The `.dbf` and `.cpg`, the set, the four zip adapters, and reading to GeoJSON.
    - Done when the files of the Census Bureau and Natural Earth give the same features as `ogr2ogr`, with each adapter.
-4. **Reading a part.** `.shx`, ranges, `.qix`, and iterating.
+4. **Reading a part.** (Done.) `.shx`, ranges, `.qix`, and iterating.
    - Done when a small box of a large file reads only a small part of its bytes, and gives the features that GDAL gives.
 5. **Writing.** The whole set, zips, and from GeoJSON.
    - Done when GDAL reads each type without a warning, and what is read, written and read again is the same.
