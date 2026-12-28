@@ -1,0 +1,22 @@
+import type { ShpReport } from "../types.js";
+
+/** A file, or a record of it, that cannot be read. */
+export class ShapefileError extends Error implements ShpReport {
+  override readonly name = "ShapefileError";
+  /** Why it cannot be read. */
+  readonly reason: ShpReport["reason"];
+  /** Where the record, or the file, begins, in bytes. */
+  readonly offset: number;
+  /** The number of the record, from 1. Left out for the file as a whole. */
+  readonly record?: number;
+
+  /** @param report - What is wrong, and where. */
+  constructor(report: ShpReport) {
+    super(report.message);
+    this.reason = report.reason;
+    this.offset = report.offset;
+    if (report.record !== undefined) {
+      this.record = report.record;
+    }
+  }
+}

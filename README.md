@@ -2,7 +2,7 @@
 
 Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js.
 
-**Nothing works yet, and nothing is on npm.** The repository is set up, and the [plan](PLAN.md) has what comes and in which order.
+**Nothing is on npm yet.** `@shapefile-ts/parser` reads the shapes and the coordinate system. The [plan](PLAN.md) has what comes and in which order.
 
 ## Packages
 

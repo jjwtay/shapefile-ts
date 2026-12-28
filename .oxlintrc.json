@@ -10,7 +10,6 @@
   "overrides": [
     {
       "files": [
-        "packages/parser/src/index.ts",
         "packages/geojson/src/index.ts",
         "packages/metadata/src/index.ts",
         "packages/zip-adapter-testing/src/index.ts",

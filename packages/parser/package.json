@@ -1,7 +1,6 @@
 {
   "name": "@shapefile-ts/parser",
   "version": "0.0.0",
-  "private": true,
   "description": "Reads and writes shapefiles: the .shp, .shx, .dbf, .cpg, .prj and spatial indexes.",
   "keywords": [
     "dbf",

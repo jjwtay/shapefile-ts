@@ -1,6 +1,6 @@
 # Plan
 
-Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestone 1 is done: the repository is set up, and no package does anything yet. The [decisions](#decisions) are at the end.
+Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 and 2 are done: `@shapefile-ts/parser` reads the shapes. The [decisions](#decisions) are at the end.
 
 ## Recommendation
 
@@ -77,7 +77,7 @@ All that is needed to be complete. The number is the [milestone](#milestones).
 | ----------------------------------------------------------------------------------------------------------------------------- | ---- | ----- |
 | Header: type, box, ranges of Z and M                                                                                          | 2    | 5     |
 | Null, Point, MultiPoint, PolyLine and Polygon                                                                                 | 2    | 5     |
-| The same with M, and with Z and M. M is optional with Z, and "no data" (below -10^38) is `undefined`, not a number            | 2    | 5     |
+| The same with M, and with Z and M. M is optional with Z, and "no data" (below -10^38) is left out, or `NaN` in a list         | 2    | 5     |
 | MultiPatch, with all six kinds of parts                                                                                       | 2    | 5     |
 | Coordinates as typed arrays, so that a large file does not become millions of small arrays                                    | 2    | 5     |
 | Rings sorted into polygons with their holes, also when they wind the wrong way                                                | 2    |       |
@@ -194,7 +194,7 @@ Milestones 1 to 3 make 0.1.0.
 
 1. **Set up the repository.** (Done.) The layout of `kml-ts`: workspaces, oxlint, oxfmt, Vitest, changesets, CI and VitePress.
    - Done when `npm run check` passes.
-2. **Shapes.** All types of the `.shp`, rings and holes, broken files, and the text of the `.prj`.
+2. **Shapes.** (Done.) All types of the `.shp`, rings and holes, broken files, and the text of the `.prj`.
    - Done when each type written by GDAL gives the same geometry as GDAL reads.
 3. **Attributes, zips and GeoJSON, then 0.1.0.** The `.dbf` and `.cpg`, the set, the four zip adapters, and reading to GeoJSON.
    - Done when the files of the Census Bureau and Natural Earth give the same features as `ogr2ogr`, with each adapter.

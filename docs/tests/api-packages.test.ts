@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, expectTypeOf, it } from "vitest";
@@ -20,7 +20,7 @@ describe("API_PACKAGES", () => {
     expect(API_PACKAGES.map((entry) => entry.dir).toSorted()).toEqual(
       directories.map((name) => `packages/${name}`).toSorted(),
     );
-    expect(API_PACKAGES.map((entry) => entry.name)).toEqual([]);
+    expect(API_PACKAGES.map((entry) => entry.name)).toEqual(["@shapefile-ts/parser"]);
     expectTypeOf(API_PACKAGES).toEqualTypeOf<
       readonly {
         readonly name: string;
@@ -29,5 +29,13 @@ describe("API_PACKAGES", () => {
         readonly categories?: Readonly<Record<string, string>>;
       }[]
     >();
+  });
+
+  it("has a page for each of them", () => {
+    expect(API_PACKAGES.length).toBeGreaterThan(0);
+    const missing = API_PACKAGES.filter(
+      ({ slug }) => !existsSync(path.join(ROOT, "docs/packages", `${slug}.md`)),
+    );
+    expect(missing).toEqual([]);
   });
 });

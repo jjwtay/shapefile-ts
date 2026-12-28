@@ -122,6 +122,9 @@ npm run generate
 # Check that the generated modules are up to date (from milestone 7)
 npm run generate:check
 
+# Make the fixtures of GDAL again (needs Docker)
+npm run fixtures
+
 # Lint entire workspace with oxlint
 npx oxlint
 
