@@ -186,7 +186,7 @@ What this means:
 - **Broken files** are made by the tests, with small functions that build a file from bytes. The [test data of GDAL](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/shp) says which cases exist: multipart rings, NaN, wrong `.shx`, mixed types and a `.qix` with wrong numbers.
 - **Real files** of the US Census Bureau and Natural Earth, downloaded and cached. One of 15 MB is for speed.
 - **Browsers:** the tests run in a real browser too, with a `File` and a server that answers range requests.
-- **Comparison** with `shpjs`, `@loaders.gl/shapefile` and `@rodeo.build/shapefile`, with the `library-comparison` skill of `kml-ts`: what they read, speed and size.
+- **Comparison** with `shpjs`, `@loaders.gl/shapefile` and `@rodeo.build/shapefile`, and other libraries, with the skill `compare-libraries`: what they read and write, speed and size.
 
 ## Milestones
 
