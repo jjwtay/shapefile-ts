@@ -1,6 +1,6 @@
 import type {
   AttributeOptions,
-  Attributes,
+  AttributeValue,
   Dbf,
   DbfField,
   DbfRecord,
@@ -15,6 +15,8 @@ import { type FindMemo, memosIn } from "./memo.js";
 import { attempt, type Reporter, reporter } from "./reporter.js";
 
 const DELETED = 0x2a;
+/** What a property is that was assigned. */
+const PLAIN = { configurable: true, enumerable: true, writable: true };
 /** For when the names of the fields do not matter. */
 const ASCII: Decoder = { encoding: "ascii", decode: () => "" };
 
@@ -46,9 +48,16 @@ export function rowReader(
       return undefined;
     }
     const to = reporter(options, "dbf", at, number);
-    const attributes: Attributes = Object.fromEntries(
-      readers.map(([name, read]) => [name, read(bytes, at, to)]),
-    );
+    const attributes: Record<string, AttributeValue> = {};
+    for (const [name, read] of readers) {
+      const value = read(bytes, at, to);
+      if (name === "__proto__") {
+        // Assigning it would set the prototype.
+        Object.defineProperty(attributes, name, { value, ...PLAIN });
+      } else {
+        attributes[name] = value;
+      }
+    }
     return isDeleted ? { number, deleted: true, attributes } : { number, attributes };
   };
 }

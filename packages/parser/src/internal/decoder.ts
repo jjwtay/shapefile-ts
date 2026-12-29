@@ -9,18 +9,36 @@ export interface Decoder {
   readonly decode: (bytes: Uint8Array, start: number, end: number, limit?: number) => string;
 }
 
-/** The text up to the first byte that is not ASCII, and where that is. */
-function decodeAscii(bytes: Uint8Array, start: number, end: number): readonly [string, number] {
+/** Where the first byte is that is not ASCII, or `end`. */
+function endOfAscii(bytes: Uint8Array, start: number, end: number): number {
+  let at = start;
+  while (at < end && (bytes[at] ?? 0) < 0x80) {
+    at += 1;
+  }
+  return at;
+}
+
+/** The text of ASCII bytes. Eight at a time, since adding each character to a text is slow. */
+function decodeAscii(bytes: Uint8Array, start: number, end: number): string {
+  const code = (at: number): number => bytes[at] ?? 0;
   let text = "";
   let at = start;
-  for (; at < end; at += 1) {
-    const byte = bytes[at] ?? 0;
-    if (byte >= 0x80) {
-      break;
-    }
-    text += String.fromCharCode(byte);
+  for (; at + 8 <= end; at += 8) {
+    text += String.fromCharCode(
+      code(at),
+      code(at + 1),
+      code(at + 2),
+      code(at + 3),
+      code(at + 4),
+      code(at + 5),
+      code(at + 6),
+      code(at + 7),
+    );
   }
-  return [text, at];
+  for (; at < end; at += 1) {
+    text += String.fromCharCode(code(at));
+  }
+  return text;
 }
 
 /** A decoder that only calls `decodeRest` where the text is not ASCII, since most of it is. */
@@ -28,7 +46,8 @@ function decoder(encoding: string, decodeRest: Decoder["decode"]): Decoder {
   return {
     encoding,
     decode: (bytes, start, end) => {
-      const [text, at] = decodeAscii(bytes, start, end);
+      const at = endOfAscii(bytes, start, end);
+      const text = decodeAscii(bytes, start, at);
       return at === end ? text : text + decodeRest(bytes, at, end);
     },
   };

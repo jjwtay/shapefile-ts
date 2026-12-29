@@ -85,8 +85,20 @@ export function readLayout(view: DataView, { fail }: Reporter): DbfLayout {
 
 /** Where text ends: before a zero, and without the space after it. */
 export function endOfText(bytes: Uint8Array, start: number, end: number): number {
-  const zero = bytes.subarray(start, end).indexOf(0);
-  let last = zero === -1 ? end : start + zero;
+  // Most of a field is often space, so that goes first. Without `subarray`, which is slow for
+  // the few bytes of a field.
+  const last = withoutSpace(bytes, start, end);
+  for (let at = start; at < last; at += 1) {
+    if (bytes[at] === 0) {
+      return withoutSpace(bytes, start, at);
+    }
+  }
+  return last;
+}
+
+/** Where the bytes end without the spaces after them. */
+function withoutSpace(bytes: Uint8Array, start: number, end: number): number {
+  let last = end;
   while (last > start && bytes[last - 1] === 0x20) {
     last -= 1;
   }
