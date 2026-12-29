@@ -93,6 +93,27 @@ describe("values", () => {
     });
   });
 
+  it("of text of every length are whole, wherever they stop being ASCII", () => {
+    const ascii = Array.from({ length: 40 }, (_, i) =>
+      "abcdefghijklmnopq".repeat(3).slice(0, i + 1),
+    );
+    expect(column(["A", "C", 40], ascii)).toEqual({ values: ascii, reasons: [] });
+    const others = ascii.slice(0, 36).map((text) => `${text.slice(1)}\u00e9 ${text}`.slice(0, 40));
+    const file = dbf(
+      [["A", "C", 40]],
+      others.map((text) => [text]),
+    );
+    const { records } = readDbf(file, { cpg: "windows-1252" });
+    expect(records.map(({ attributes }) => attributes["A"])).toEqual(
+      others.map((text) => text.trimEnd()),
+    );
+  });
+
+  it("of text end at the first zero, whatever is after it", () => {
+    const texts = ["ab \0  ", "\0ab", "  \0", "a\0b\0", "abcdef\0", "      \0x"];
+    expect(column(["A", "C", 8], texts).values).toEqual(["ab", null, null, "a", "abcdef", null]);
+  });
+
   it.each(["N", "F"])("of numbers: %s", (type) => {
     expect(
       column([`A`, type, 10, 3], ["1.5", "   -2.250", ".5", "1e3", "+7", "", "***", "\0\0"]),
