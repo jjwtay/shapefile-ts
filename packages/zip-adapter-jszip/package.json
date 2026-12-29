@@ -1,6 +1,6 @@
 {
   "name": "@shapefile-ts/zip-adapter-jszip",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Zip adapter for @shapefile-ts/parser backed by JSZip: reads and writes zipped shapefiles.",
   "keywords": [
     "adapter",
@@ -46,7 +46,7 @@
     "@shapefile-ts/zip-adapter-testing": "0.0.0"
   },
   "peerDependencies": {
-    "@shapefile-ts/parser": "^0.8.0"
+    "@shapefile-ts/parser": "^0.8.1"
   },
   "engines": {
     "node": ">=20"
