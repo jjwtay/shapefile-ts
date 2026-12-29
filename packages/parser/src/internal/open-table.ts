@@ -3,7 +3,7 @@ import type { OpenShapefileOptions, RangeSource, Signal } from "../open-types.js
 import { viewOf } from "./bytes.js";
 import { guessingDecoder, namedDecoder } from "./choose-decoder.js";
 import { type PlacedField, readFields, readLayout } from "./dbf-header.js";
-import { readPieces } from "./pieces.js";
+import { readPieces, type Requests } from "./pieces.js";
 import { rangeOf } from "./range.js";
 import { blockOf } from "./dbf-value.js";
 import { memoReader } from "./memo.js";
@@ -41,6 +41,7 @@ export async function openTable(
   sources: { readonly dbf: RangeSource; readonly dbt?: RangeSource; readonly fpt?: RangeSource },
   cpg: Uint8Array | undefined,
   options: OpenShapefileOptions & AttributeOptions,
+  requests: Requests,
 ): Promise<OpenTable> {
   const read = rangeOf(sources.dbf);
   const file = reporter(options, "dbf", 0);
@@ -93,7 +94,7 @@ export async function openTable(
         length: rowBytes,
       }));
       let i = 0;
-      for await (const group of readPieces(read, pieces, signal)) {
+      for await (const group of readPieces(read, pieces, signal, requests)) {
         const readRow = await rowReaderFor(group, signal);
         for (const bytes of group) {
           const number = numbers[i] ?? 0;

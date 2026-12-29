@@ -1,7 +1,7 @@
 import type { Signal } from "../open-types.js";
 import type { Box } from "../types.js";
 import { viewOf } from "./bytes.js";
-import { readPieces } from "./pieces.js";
+import { readPieces, type Requests } from "./pieces.js";
 import type { Read } from "./range.js";
 
 /*
@@ -196,7 +196,7 @@ export type SearchIndex = (
  * in which each node has the boxes of its shapes in steps of 1/255 of the whole. The
  * `.sbx` says where its parts are, and is not needed.
  */
-export function sbnSearch(read: Read): SearchIndex {
+export function sbnSearch(read: Read, requests: Requests): SearchIndex {
   let tree: Tree | undefined;
   return async (box, count, signal) => {
     tree ??= await readTree(read, count, signal);
@@ -213,7 +213,7 @@ export function sbnSearch(read: Read): SearchIndex {
     const pieces = nodes.map((node) => ({ offset: node.offset, length: bytesOfNode(node.count) }));
     const numbers: number[] = [];
     let i = 0;
-    for await (const group of readPieces(read, pieces, signal)) {
+    for await (const group of readPieces(read, pieces, signal, requests)) {
       for (const bytes of group) {
         const node = nodes[i];
         i += 1;

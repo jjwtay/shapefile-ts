@@ -9,9 +9,10 @@ import type {
   Signal,
 } from "../open-types.js";
 import type { IsAttributes, ShapefileRecord } from "../set-types.js";
-import type { Box } from "../types.js";
-import { BATCH, openShapes } from "./open-shapes.js";
+import type { Box, ShpRecord } from "../types.js";
+import { BATCH, type FoundShapes, openShapes } from "./open-shapes.js";
 import { openTable } from "./open-table.js";
+import { requestsOf } from "./pieces.js";
 import { checkSignal, rangeOf } from "./range.js";
 import { readPrj } from "./read-prj.js";
 import { attemptAsync } from "./reporter.js";
@@ -31,6 +32,9 @@ function checkBox([west, south, east, north]: Box): void {
     );
   }
 }
+
+/** A list of records to read. Some of the shapes can be there already. */
+type Asked = Pick<FoundShapes, "numbers"> & Partial<FoundShapes>;
 
 /** The numbers in lists of at most {@link BATCH}. */
 function* batchesOf(numbers: Iterable<number>, count: number): Generator<number[]> {
@@ -96,13 +100,14 @@ export async function openShapefile<A extends Attributes>(
   if (shp === undefined && dbf === undefined) {
     throw new TypeError("A shapefile needs a .shp or a .dbf");
   }
+  const requests = requestsOf(options.requests);
   const [cpg, prjBytes, shapes] = await Promise.all([
     readSmall(sources.cpg),
     readSmall(sources.prj),
-    shp === undefined ? undefined : openShapes({ ...sources, shp }, options),
+    shp === undefined ? undefined : openShapes({ ...sources, shp }, options, requests),
   ]);
   const openRows = async () =>
-    dbf === undefined ? undefined : openTable({ ...sources, dbf }, cpg, options);
+    dbf === undefined ? undefined : openTable({ ...sources, dbf }, cpg, options, requests);
   const table = shapes === undefined ? await openRows() : await attemptAsync(options, openRows);
   if (shapes !== undefined && table !== undefined) {
     compareCounts(shapes.count, table.count, options);
@@ -112,16 +117,35 @@ export async function openShapefile<A extends Attributes>(
   const count = Math.max(shapes?.count ?? 0, table?.count ?? 0);
   const { isAttributes } = options;
 
+  /** Reads only the shapes of one list. */
+  async function* readShapes(
+    { numbers, read }: Asked,
+    signal: Signal | null,
+  ): AsyncGenerator<ShpRecord> {
+    const shapeCount = shapes?.count ?? 0;
+    const withShape = numbers.filter((number) => number <= shapeCount);
+    const shapesRead = shapes?.shapes(withShape, project, signal, read);
+    try {
+      for (const number of numbers) {
+        const shape = number <= shapeCount ? await shapesRead?.next() : undefined;
+        checkSignal(signal);
+        yield { number, shape: shape?.value ?? null };
+      }
+    } finally {
+      await shapesRead?.return(undefined);
+    }
+  }
+
   /** Reads the records of one list. The shapes and rows that are there are read side by side. */
   async function* readBatch(
-    numbers: readonly number[],
+    { numbers, read }: Asked,
     signal: Signal | null,
   ): AsyncGenerator<ShapefileRecord> {
     const shapeCount = shapes?.count ?? 0;
     const rowCount = table?.count ?? 0;
     const withShape = numbers.filter((number) => number <= shapeCount);
     const withRow = numbers.filter((number) => number <= rowCount);
-    const shapesRead = shapes?.shapes(withShape, project, signal);
+    const shapesRead = shapes?.shapes(withShape, project, signal, read);
     const rowsRead = table?.rows(withRow, signal);
     try {
       for (const number of numbers) {
@@ -140,19 +164,29 @@ export async function openShapefile<A extends Attributes>(
     }
   }
 
-  async function* records({
-    box,
-    numbers,
-    signal,
-  }: RecordsOptions = {}): AsyncGenerator<ShapefileRecord> {
-    let wanted: Iterable<number> = numbers ?? upTo(count);
-    if (box !== undefined) {
-      checkBox(box);
-      const within = (await shapes?.within(box, signal ?? null)) ?? [];
-      const inBox = new Set(within);
-      wanted = numbers === undefined ? within : [...numbers].filter((number) => inBox.has(number));
+  /** The records that are asked for, in lists. */
+  async function* wantedOf({ box, numbers, signal }: RecordsOptions): AsyncGenerator<Asked> {
+    if (box === undefined) {
+      for (const batch of batchesOf(numbers ?? upTo(count), count)) {
+        yield { numbers: batch };
+      }
+      return;
     }
-    for (const batch of batchesOf(wanted, count)) {
+    checkBox(box);
+    if (shapes !== undefined) {
+      yield* shapes.within(box, numbers && [...numbers], signal ?? null);
+    }
+  }
+
+  async function* shapesOnly(asked: RecordsOptions): AsyncGenerator<ShpRecord> {
+    for await (const batch of wantedOf(asked)) {
+      yield* readShapes(batch, asked.signal ?? null);
+    }
+  }
+
+  async function* wholeRecords(asked: RecordsOptions): AsyncGenerator<ShapefileRecord> {
+    const { signal } = asked;
+    for await (const batch of wantedOf(asked)) {
       for await (const record of readBatch(batch, signal ?? null)) {
         const checked =
           isAttributes === undefined ? record : checkedRecord(record, isAttributes, options);
@@ -162,6 +196,14 @@ export async function openShapefile<A extends Attributes>(
         }
       }
     }
+  }
+
+  function records(
+    asked: RecordsOptions & { readonly attributes: false },
+  ): AsyncGenerator<ShpRecord>;
+  function records(asked?: RecordsOptions): AsyncGenerator<ShapefileRecord>;
+  function records(asked: RecordsOptions = {}): AsyncGenerator<ShpRecord> {
+    return asked.attributes === false ? shapesOnly(asked) : wholeRecords(asked);
   }
 
   return {

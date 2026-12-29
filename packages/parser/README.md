@@ -91,6 +91,7 @@ const [roads] = await openShapefiles(input.files ?? []);
 
 - **`box`:** only the records whose box touches it, in the coordinates of the file, before `project`. A box is larger than its shape, so some shapes only come near.
 - **`numbers`:** only these records, in this order.
+- **`attributes: false`:** only the shapes. Nothing of the `.dbf` is read then, which can be larger than the `.shp`. Only the `.dbf` says which records are deleted, so those are among them.
 - **`signal`:** an `AbortSignal` that stops the reading. To leave the loop with `break` stops it too.
 
 The option `fields` of `openShapefile` names the fields to read, and the others are those of `readShapefile`.
@@ -125,6 +126,15 @@ const roads = await openShapefile({
 ```
 
 Records that are close to each other come with one request. A zip cannot be read in parts: unpack it first.
+
+For a server that is far away, make fewer requests, and more of them at once:
+
+```ts
+const roads = await openShapefile(sources, { requests: { maxGap: 65_536, atOnce: 8 } });
+```
+
+- **`maxGap`:** parts with at most this many bytes between them come with one request, which reads those bytes too. It is 16,384 without the option. More of it saves time when each answer takes long, and costs time when it does not.
+- **`atOnce`:** how many requests for the same file can be made at the same time. It is 4 without the option.
 
 ### The index files
 
