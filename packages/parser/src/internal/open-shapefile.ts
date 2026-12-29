@@ -10,7 +10,7 @@ import type {
 } from "../open-types.js";
 import type { IsAttributes, ShapefileRecord } from "../set-types.js";
 import type { Box, ShpRecord } from "../types.js";
-import { BATCH, openShapes } from "./open-shapes.js";
+import { BATCH, type FoundShapes, openShapes } from "./open-shapes.js";
 import { openTable } from "./open-table.js";
 import { requestsOf } from "./pieces.js";
 import { checkSignal, rangeOf } from "./range.js";
@@ -32,6 +32,9 @@ function checkBox([west, south, east, north]: Box): void {
     );
   }
 }
+
+/** A list of records to read. Some of the shapes can be there already. */
+type Asked = Pick<FoundShapes, "numbers"> & Partial<FoundShapes>;
 
 /** The numbers in lists of at most {@link BATCH}. */
 function* batchesOf(numbers: Iterable<number>, count: number): Generator<number[]> {
@@ -116,12 +119,12 @@ export async function openShapefile<A extends Attributes>(
 
   /** Reads only the shapes of one list. */
   async function* readShapes(
-    numbers: readonly number[],
+    { numbers, read }: Asked,
     signal: Signal | null,
   ): AsyncGenerator<ShpRecord> {
     const shapeCount = shapes?.count ?? 0;
     const withShape = numbers.filter((number) => number <= shapeCount);
-    const shapesRead = shapes?.shapes(withShape, project, signal);
+    const shapesRead = shapes?.shapes(withShape, project, signal, read);
     try {
       for (const number of numbers) {
         const shape = number <= shapeCount ? await shapesRead?.next() : undefined;
@@ -135,14 +138,14 @@ export async function openShapefile<A extends Attributes>(
 
   /** Reads the records of one list. The shapes and rows that are there are read side by side. */
   async function* readBatch(
-    numbers: readonly number[],
+    { numbers, read }: Asked,
     signal: Signal | null,
   ): AsyncGenerator<ShapefileRecord> {
     const shapeCount = shapes?.count ?? 0;
     const rowCount = table?.count ?? 0;
     const withShape = numbers.filter((number) => number <= shapeCount);
     const withRow = numbers.filter((number) => number <= rowCount);
-    const shapesRead = shapes?.shapes(withShape, project, signal);
+    const shapesRead = shapes?.shapes(withShape, project, signal, read);
     const rowsRead = table?.rows(withRow, signal);
     try {
       for (const number of numbers) {
@@ -161,20 +164,18 @@ export async function openShapefile<A extends Attributes>(
     }
   }
 
-  /** The numbers of the records that are asked for, in lists. */
-  async function* wantedOf({
-    box,
-    numbers,
-    signal,
-  }: RecordsOptions): AsyncGenerator<readonly number[]> {
-    let wanted: Iterable<number> = numbers ?? upTo(count);
-    if (box !== undefined) {
-      checkBox(box);
-      const within = (await shapes?.within(box, signal ?? null)) ?? [];
-      const inBox = new Set(within);
-      wanted = numbers === undefined ? within : [...numbers].filter((number) => inBox.has(number));
+  /** The records that are asked for, in lists. */
+  async function* wantedOf({ box, numbers, signal }: RecordsOptions): AsyncGenerator<Asked> {
+    if (box === undefined) {
+      for (const batch of batchesOf(numbers ?? upTo(count), count)) {
+        yield { numbers: batch };
+      }
+      return;
     }
-    yield* batchesOf(wanted, count);
+    checkBox(box);
+    if (shapes !== undefined) {
+      yield* shapes.within(box, numbers && [...numbers], signal ?? null);
+    }
   }
 
   async function* shapesOnly(asked: RecordsOptions): AsyncGenerator<ShpRecord> {
