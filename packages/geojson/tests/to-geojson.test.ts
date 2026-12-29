@@ -42,6 +42,36 @@ const RING = [
   [0, 0],
 ];
 
+describe("the properties", () => {
+  it("are a copy in the same order, with a bigint as text", () => {
+    const attributes = { B: "x", A: 1.5, NONE: null, OPEN: false, ID: 9007199254740993n };
+    const { properties } = toFeature({ number: 1, shape: null, attributes });
+    expect(Object.entries(properties)).toEqual([
+      ["B", "x"],
+      ["A", 1.5],
+      ["NONE", null],
+      ["OPEN", false],
+      ["ID", "9007199254740993"],
+    ]);
+    expect(properties).not.toBe(attributes);
+    expect(attributes.ID).toBe(9007199254740993n);
+  });
+
+  it("can have a name that objects have", () => {
+    const attributes = Object.fromEntries([
+      ["__proto__", "x"],
+      ["constructor", 2n],
+    ]);
+    const { properties } = toFeature({ number: 1, shape: null, attributes });
+    expect(Object.entries(properties)).toEqual([
+      ["__proto__", "x"],
+      ["constructor", "2"],
+    ]);
+    expect(Object.getPrototypeOf(properties)).toBe(Object.prototype);
+    expect(JSON.stringify(properties)).toBe('{"__proto__":"x","constructor":"2"}');
+  });
+});
+
 describe("the geometry", () => {
   it("of a point has Z, and not M", () => {
     expect(convert({ type: "point", x: 1, y: 2 })).toEqual({
