@@ -1,6 +1,6 @@
 {
   "name": "@shapefile-ts/metadata",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Reads and writes the XML metadata of shapefiles, such as .shp.xml.",
   "keywords": [
     "fgdc",
