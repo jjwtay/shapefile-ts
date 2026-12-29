@@ -70,6 +70,100 @@ describe("the encoding", () => {
   });
 });
 
+/** Text as bytes in an encoding with one byte for each character. */
+function bytesIn(encoding: string, text: string): Uint8Array {
+  const decoder = new TextDecoder(encoding);
+  const characters = Array.from({ length: 256 }, (_, byte) => decoder.decode(Uint8Array.of(byte)));
+  return Uint8Array.from(text, (character) => {
+    const byte = characters.indexOf(character);
+    if (byte === -1) {
+      throw new Error(`${encoding} does not have ${character}`);
+    }
+    return byte;
+  });
+}
+
+/** What a table with these values is read as, when nothing says which encoding it has. */
+function guess(encoding: string, texts: readonly string[], options: ReadDbfOptions = {}) {
+  const reports: ShapefileReport[] = [];
+  const file = dbf(
+    [["NAME", "C", 60]],
+    texts.map((text) => [bytesIn(encoding, text)]),
+  );
+  const table = readDbf(file, { ...options, onReport: (report) => reports.push(report) });
+  return {
+    texts: table.records.map(({ attributes }) => attributes["NAME"]),
+    encoding: table.encoding,
+    reports: reports.map(({ reason, message }) => `${reason}: ${message}`),
+  };
+}
+
+const RUSSIAN = ["Москва", "Нижний Новгород", "Санкт-Петербург", "Ростов-на-Дону"];
+const GREEK = ["Αθήνα", "Θεσσαλονίκη", "Πάτρα", "Ηράκλειο"];
+
+describe("the alphabet, when nothing says which encoding the text has", () => {
+  it.each([
+    ["windows-1251", RUSSIAN],
+    ["ibm866", RUSSIAN],
+    ["koi8-r", RUSSIAN],
+    ["windows-1251", RUSSIAN.map((text) => text.toUpperCase())],
+    ["windows-1251", ["Київ", "Запоріжжя", "Івано-Франківськ", "Чернігів"]],
+    ["windows-1251", ["Београд", "Нови Сад", "Крагујевац"]],
+    ["windows-1253", GREEK],
+  ])("is seen in %s: %j", (encoding, texts) => {
+    expect(guess(encoding, texts)).toEqual({
+      texts,
+      encoding,
+      reports: [
+        `guessedEncoding: Nothing says which encoding the text has. It is read as ${encoding}`,
+      ],
+    });
+  });
+
+  it("is seen between Latin text, numbers, abbreviations and quotes", () => {
+    const texts = ["ул. Ленина, д. 5", "Main Street 12", "ООО «Вектор» № 7", "M-10", "пос. Мирный"];
+    expect(guess("windows-1251", texts)).toMatchObject({ texts, encoding: "windows-1251" });
+  });
+
+  it.each([
+    ["German", ["Zürich", "Köln", "Österreich", "Straße", "Übersee"]],
+    ["French", ["Orléans", "à côté", "Forêt", "Évêché", "ÎLE-DE-FRANCE", "Hôtel « Été »"]],
+    ["Icelandic", ["Þórshöfn", "Ísafjörður", "Siglufjörður", "Æðey"]],
+    ["Portuguese", ["São Paulo", "Conceição", "MARANHÃO", "Goiás"]],
+    ["one word", ["ÄÖÜ", "ÄÖÜ", "ÄÖÜ"]],
+  ])("is Latin in Windows-1252: %s", (_, texts) => {
+    expect(guess("windows-1252", texts)).toMatchObject({ texts, encoding: "windows-1252" });
+  });
+
+  it.each([
+    ["windows-1250", ["Łódź", "Kraków", "Wrocław", "Gdańsk"]],
+    ["windows-1254", ["İstanbul", "Muğla", "Şanlıurfa", "Eskişehir"]],
+    ["windows-1255", ["ירושלים", "תל אביב", "חיפה", "באר שבע", "אשדוד", "נתניה"]],
+    ["windows-1256", ["القاهرة", "الرياض", "بغداد", "دمشق"]],
+  ])("is not taken for another one, so nothing changes: %s", (encoding, texts) => {
+    expect(guess(encoding, texts).encoding).toBe("windows-1252");
+  });
+
+  it("does not matter when the encoding is named", () => {
+    expect(guess("windows-1251", RUSSIAN, { encoding: "windows-1252" }).texts[0]).toBe("Ìîñêâà");
+    expect(guess("windows-1251", RUSSIAN, { cpg: "1252" })).toMatchObject({
+      encoding: "windows-1252",
+      reports: [],
+    });
+  });
+
+  it("is seen in the names of the fields", () => {
+    const names = ["ГОРОД", "РЕГИОН", "УЛИЦА"];
+    // The names are written as UTF-8 by the helper, so the bytes are put in afterwards.
+    const file = dbf(
+      names.map((_, i) => [`F${i}`, "C", 5]),
+      [["a", "b", "c"]],
+    );
+    names.forEach((name, i) => file.set(bytesIn("windows-1251", name), 32 + 32 * i));
+    expect(readDbf(file).fields.map(({ name }) => name)).toEqual(names);
+  });
+});
+
 describe("the names in a .cpg", () => {
   it.each([
     ["UTF-8", "utf-8"],

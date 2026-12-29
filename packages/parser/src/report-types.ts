@@ -28,7 +28,8 @@
  *
  * Of a `.dbf`:
  *
- * - `guessedEncoding`: nothing says which encoding the text has.
+ * - `guessedEncoding`: nothing says which encoding the text has. The message says
+ *   which one is used.
  * - `duplicateField`: two fields have the same name. The second gets another.
  * - `unknownField`: a field has a type that is not read. It is left out.
  * - `invalidValue`: a value is not of the type of its field, or a memo is not in
