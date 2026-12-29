@@ -40,6 +40,11 @@
       "@shapefile-ts/source": "./src/fgdc.ts",
       "types": "./dist/fgdc.d.ts",
       "import": "./dist/fgdc.js"
+    },
+    "./iso": {
+      "@shapefile-ts/source": "./src/iso.ts",
+      "types": "./dist/iso.d.ts",
+      "import": "./dist/iso.js"
     }
   },
   "publishConfig": {

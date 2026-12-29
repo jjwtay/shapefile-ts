@@ -1,6 +1,7 @@
 import { getChildren, getTagName, isXmlText, type XmlAdapter } from "@xmlez/adapter";
 
 import type { MetadataFormat, MetadataInput } from "../types.js";
+import { localName } from "./local-name.js";
 import { textOf } from "./text-of.js";
 
 /** Parts that only one of the two formats with the root `<metadata>` has. */
@@ -13,15 +14,13 @@ const OF_ISO: Readonly<Record<string, MetadataFormat>> = {
   FC_FeatureCatalogue: "iso19110",
 };
 
-const localName = (name: string): string => name.slice(name.indexOf(":") + 1);
-
 /**
  * Tells which formats a document of metadata has, from its root and its parts.
  *
  * @param input - The text or the bytes of the file.
  * @param adapter - Reads the XML, such as `saxAdapter` of `@xmlez/adapter-sax`.
  * @returns The formats. Many documents of ArcGIS are of FGDC too, so there can be two.
- * None when it is something else. Those of ISO can not be read yet.
+ * None when it is something else.
  * @throws An `XmlParseError` of `@xmlez/adapter` when it is no XML.
  *
  * @example

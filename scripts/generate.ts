@@ -1,5 +1,5 @@
 /**
- * Generates the types of FGDC from its schema, and the parsers of all metadata
+ * Generates the types of FGDC and ISO 19139 from their schemas, and the parsers of all metadata
  * from their types.
  *
  * Run `npm run generate` after changing the types of ArcGIS, `scripts/generate/`
@@ -12,7 +12,8 @@ import { fileURLToPath } from "node:url";
 
 import { emit } from "./generate/output.ts";
 import { generateParserModule } from "./generate/parser-module.ts";
-import { FGDC_TYPES, PARSERS } from "./generate/targets.ts";
+import { generateIsoTypesModule } from "./generate/iso-types-module.ts";
+import { FGDC_TYPES, ISO_TYPES, PARSERS } from "./generate/targets.ts";
 import { generateTypesModule } from "./generate/types-module.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -25,6 +26,7 @@ async function update(file: string, code: string): Promise<boolean> {
 }
 
 let current = await update(FGDC_TYPES, await generateTypesModule(root));
+current = (await update(ISO_TYPES, await generateIsoTypesModule(root))) && current;
 // The parsers are generated from the types on disk, which `--check` leaves out of date.
 if (current || !check) {
   for (const { types, parser } of PARSERS) {

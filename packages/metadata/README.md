@@ -24,12 +24,14 @@ if (file !== undefined) {
 
 ## Which format
 
-| Format       | Written by                           | Functions                                    | Entry point |
-| ------------ | ------------------------------------ | -------------------------------------------- | ----------- |
-| ArcGIS       | ArcGIS                               | `parseArcgisMetadata`, `buildArcgisMetadata` | `/arcgis`   |
-| FGDC (CSDGM) | The US Census Bureau, older programs | `parseFgdcMetadata`, `buildFgdcMetadata`     | `/fgdc`     |
+| Format                | Written by                                                     | Functions                                              | Entry point |
+| --------------------- | -------------------------------------------------------------- | ------------------------------------------------------ | ----------- |
+| ArcGIS                | ArcGIS                                                         | `parseArcgisMetadata`, `buildArcgisMetadata`           | `/arcgis`   |
+| FGDC (CSDGM)          | The US Census Bureau, older programs                           | `parseFgdcMetadata`, `buildFgdcMetadata`               | `/fgdc`     |
+| ISO 19139             | The US Census Bureau, programs in Europe, Canada and elsewhere | `parseIsoMetadata`, `buildIsoMetadata`                 | `/iso`      |
+| ISO 19110, the fields | The US Census Bureau, as `.shp.ea.iso.xml`                     | `parseIsoFeatureCatalogue`, `buildIsoFeatureCatalogue` | `/iso`      |
 
-Both have the root `<metadata>`, and many files of ArcGIS have the parts of both. `metadataFormats` tells which a document has:
+The first two have the root `<metadata>`, and many files of ArcGIS have the parts of both. `metadataFormats` tells which a document has:
 
 ```ts
 import { metadataFormats } from "@shapefile-ts/metadata";
@@ -39,9 +41,9 @@ metadataFormats(xml, saxAdapter); // ["arcgis", "fgdc"]
 
 - **`parseArcgisMetadata` keeps all of any such document,** so use it to change a file and write it back.
 - **`parseFgdcMetadata` has a type for each part of the standard.** It reads the parts of FGDC in a file of ArcGIS too.
-- ISO 19139 is told as `"iso19139"`, and its catalog of fields as `"iso19110"`. They cannot be read yet.
+- **`"iso19139"` and `"iso19110"`** are the documents of ISO, each with functions of its own.
 
-The entry points `@shapefile-ts/metadata/arcgis` and `/fgdc` have one format each.
+The entry points `@shapefile-ts/metadata/arcgis`, `/fgdc` and `/iso` have one format each. The parser of ISO is by far the largest, with about 65 kB of source when compressed.
 
 ## ArcGIS
 
@@ -111,3 +113,38 @@ The types are made from the schema of the standard, with these differences, sinc
 - **Other elements are kept** in `content`. The marks of ArcGIS on texts, such as `Sync="TRUE"`, are not, and are reported.
 - **Lists of values are text,** and their documentation has the values.
 - **Numbers are numbers,** so `34.20` is written as `34.2`. One that is none, such as `REQUIRED: …` from a template, is an error. `errors: "report"` leaves it out and tells `onReport`.
+
+## ISO
+
+```ts
+import { parseIsoMetadata } from "@shapefile-ts/metadata";
+
+const metadata = parseIsoMetadata(xml, saxAdapter);
+const identification = metadata.identificationInfo?.[0]?.AbstractMD_Identification;
+identification?.citation?.CI_Citation?.title?.CharacterString; // "TIGER/Line Shapefile, Current, Nation, …"
+```
+
+Properties have the names of the elements. ISO has an element for the property and one for its type, so there are two steps for most: `citation`, then `CI_Citation`. `AbstractMD_Identification` stands for each kind of identification, and `kind` tells which it is.
+
+The catalog of fields is a document of its own:
+
+```ts
+import { parseIsoFeatureCatalogue } from "@shapefile-ts/metadata";
+
+const catalog = parseIsoFeatureCatalogue(xml, saxAdapter);
+for (const field of catalog.featureType?.[0]?.FC_FeatureType?.carrierOfCharacteristics ?? []) {
+  const attribute = field.AbstractFC_CarrierOfCharacteristics;
+  if (attribute?.kind === "FC_FeatureAttribute") {
+    attribute.memberName?.LocalName?.value; // "STATEFP"
+    attribute.definition?.CharacterString; // "Current state Federal Information …"
+  }
+}
+```
+
+- **Both roots are read:** `MD_Metadata`, and `MI_Metadata` with the additions for imagery, which the Census Bureau uses.
+- **Nothing is required, and other content is kept** in `content` and `otherAttributes`. A code in the place of a text is there too, such as `gmd:LanguageCode` in `language`.
+- **Texts in several languages** have the `xsiType` `"PT_FreeText_PropertyType"`, with the translations in `PT_FreeText`.
+- **Of GML there are only times.** Geometries are in `content`.
+- **Numbers and `true` are values,** so `40.00` is written as `40`, and `1` as `true`. `errors: "report"` leaves out what is neither.
+- **The types of the parts are in `@shapefile-ts/metadata/iso`,** such as `MDDataIdentification`.
+- ISO 19115-3, the later format with the root `mdb:MD_Metadata`, is not read.

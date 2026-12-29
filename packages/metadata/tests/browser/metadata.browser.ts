@@ -6,9 +6,11 @@ import { expect, it } from "vitest";
 import {
   buildArcgisMetadata,
   buildFgdcMetadata,
+  buildIsoMetadata,
   metadataFormats,
   parseArcgisMetadata,
   parseFgdcMetadata,
+  parseIsoMetadata,
 } from "../../src/index.js";
 
 const XML = `<?xml version="1.0" encoding="ISO-8859-1"?>
@@ -31,4 +33,15 @@ it("reads and writes with the DOMParser of the browser", () => {
   const fgdc = parseFgdcMetadata(BYTES, domParserAdapter);
   expect(fgdc.idinfo?.spdom?.bounding?.westbc).toBe(8.5);
   expect(parseFgdcMetadata(buildFgdcMetadata(fgdc, domParserAdapter), saxAdapter)).toEqual(fgdc);
+});
+
+it("reads and writes ISO 19139 with it", () => {
+  const xml = `<gmi:MI_Metadata xmlns:gmi="http://www.isotc211.org/2005/gmi" xmlns:gmd="http://www.isotc211.org/2005/gmd" xmlns:gco="http://www.isotc211.org/2005/gco"><gmd:fileIdentifier><gco:CharacterString>roads</gco:CharacterString></gmd:fileIdentifier><gmd:language><gmd:LanguageCode codeListValue="ger"/></gmd:language></gmi:MI_Metadata>`;
+  const iso = parseIsoMetadata(xml, domParserAdapter);
+  expect(iso.kind).toBe("MI_Metadata");
+  expect(iso.fileIdentifier?.CharacterString).toBe("roads");
+  expect(iso).toEqual(parseIsoMetadata(xml, saxAdapter));
+  // Writing declares the prefixes of all parts, and the root keeps the declarations.
+  const again = parseIsoMetadata(buildIsoMetadata(iso, domParserAdapter), saxAdapter);
+  expect({ ...again, otherAttributes: iso.otherAttributes }).toEqual(iso);
 });

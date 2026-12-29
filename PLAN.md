@@ -1,6 +1,6 @@
 # Plan
 
-Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. Milestones 1 to 7 are done: shapefiles are read, whole or in part, also from zips, written, and converted to and from GeoJSON, and so is the metadata of ArcGIS and FGDC. What is left is ISO 19139. The [decisions](#decisions) are at the end.
+Shapefiles for TypeScript: every file of the set, read and written, in browsers, workers and Node.js. Proposed on December 28, 2026. All milestones are done: shapefiles are read, whole or in part, also from zips, written, and converted to and from GeoJSON, and so is the metadata of ArcGIS, FGDC and ISO 19139. The [decisions](#decisions) are at the end.
 
 ## Recommendation
 
@@ -167,6 +167,7 @@ What this means:
 
 - **ArcGIS needs types of its own.** Its documents have the root of FGDC, `metadata`, but the FGDC parser rejects both, since they have no `idinfo`. No schema of the format was found. So the types are written by hand from real documents, and `@xmlAny` keeps what they do not name. The trial types only named the fields.
 - **The Census Bureau has the root `gmi:MI_Metadata`,** from ISO 19115-2. The trial renamed it to `gmd:MD_Metadata`. The schema of `gmi` has to be added, and some of its imports answered with 404.
+- **ISO 19139 is smaller than in the trial:** 65 kB, with `gmi` and the catalog of fields. The schemas are changed as those of FGDC are, only the times of GML are used, and both documents share one module. The copies of OGC replace the imports that are gone.
 - **The schema of FGDC is too strict for real files.** It rejected 14 of 31 metadata documents of shapefiles, and lost content of the others. So it is changed before types are made from it: nothing is required, other content is kept, and lists of values are text. All of the documents are read then, and the parser is 24 kB instead of 33 kB.
 - **FGDC loses the order of repeated groups** in two types, which none of the documents has.
 - **Schemas:** each license is checked before a copy goes into `schemas/`. Those that may not be copied are downloaded and checked against pinned hashes, as in `kml-ts`.
@@ -205,7 +206,7 @@ Milestones 1 to 3 make 0.1.0.
    - Done when each has a real file as a test. What none can be found for is left out.
 7. **Metadata of ArcGIS and FGDC.** (Done.)
    - Done when ten real documents of each are read and written back with nothing dropped.
-8. **Metadata in ISO 19139.** Last, since it is the largest and the least used.
+8. **Metadata in ISO 19139.** (Done.) Last, since it is the largest and the least used.
    - Done when the documents of the Census Bureau are read and written back with nothing dropped, without changing them first.
 
 After milestone 4, a plugin `@map-worker/shapefile` can draw large files in [map-worker](https://github.com/jjwtay/map-worker). It has a plan of its own there.

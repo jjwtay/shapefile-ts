@@ -3,11 +3,8 @@ import { saxAdapter } from "@xmlez/adapter-sax";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { buildFgdcMetadata, type FgdcMetadata, parseFgdcMetadata } from "../src/index.js";
-import { contentOf, documentsIn, fixture } from "./helpers.js";
+import { contentOf, documentsIn, fixture, withPlainNumbers } from "./helpers.js";
 
-/** `34.20` and `34.2` are the same number. */
-const withPlainNumbers = (line: string): string =>
-  line.replace(/ = (-?\d+\.\d+)$/, (_, digits: string) => ` = ${Number(digits)}`);
 const valuesOf = (xml: string): readonly string[] => contentOf(xml).map(withPlainNumbers);
 /** Where a line of `contentOf` is, as the path of a report. */
 const placeOf = (line: string): string => line.replace(/ = [\s\S]*$/, "").replace("/@_", "/@");
