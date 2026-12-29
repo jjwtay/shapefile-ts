@@ -10,11 +10,20 @@ const base = process.env["DOCS_BASE"] ?? "/shapefile-ts/";
 /** Every package with a page under `packages/`, and in the API reference. */
 const PACKAGES = API_PACKAGES.map((entry) => entry.slug);
 
+/** The published site. Link previews need the absolute URL of their image. */
+const SITE = "https://jjwtay.github.io/shapefile-ts/";
+
 export default defineConfig({
   title: "shapefile-ts",
   titleTemplate: ":title · shapefile-ts",
   description: "Shapefiles for TypeScript, in browsers, workers and Node.js.",
   base,
+  head: [
+    // `base` is not added to the links in `head`.
+    ["link", { rel: "icon", type: "image/svg+xml", href: `${base}logo.svg` }],
+    ["meta", { property: "og:image", content: `${SITE}social.png` }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
+  ],
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: ["scripts/**", "tests/**", "README.md"],
@@ -39,6 +48,9 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    // Switched by the theme of the site itself, not that of the system.
+    logo: { light: "/logo-wordmark.svg", dark: "/logo-wordmark-dark.svg", alt: "shapefile-ts" },
+    siteTitle: false,
     nav,
     sidebar,
     outline: { level: [2, 3] },

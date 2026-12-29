@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="shapefile-ts">
+  <title>shapefile-ts</title>
+  <path fill="#1D4ED8" d="M14 3H39L55 19V56A5 5 0 0 1 50 61H14A5 5 0 0 1 9 56V8A5 5 0 0 1 14 3Z"/>
+  <path fill="#3B82F6" d="M39 3L55 19H43A4 4 0 0 1 39 15Z"/>
+  <path fill="#14B8A6" stroke="#fff" stroke-width="4" stroke-linejoin="round" d="M19 31L34 26L45 37L39 51L22 49Z"/>
+  <circle cx="34" cy="26" r="5.5" fill="#F59E0B"/>
+</svg>
