@@ -1,5 +1,6 @@
 import type { AttributeOptions, AttributeValue } from "../dbf-types.js";
 import { viewOf } from "./bytes.js";
+import { dayOf, isDay } from "./dates.js";
 import { endOfText, type PlacedBit, type PlacedField } from "./dbf-header.js";
 import type { Decoder } from "./decoder.js";
 import { foxproReader } from "./foxpro-value.js";
@@ -7,6 +8,7 @@ import type { FindMemo } from "./memo.js";
 import { attempt, type Reporter } from "./reporter.js";
 
 const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const DATE = /^(\d{4})(\d{2})(\d{2})$/;
 const INTEGER = /^[+-]?\d+$/;
 /** More digits than this can make an integer that a `number` would change. */
 const EXACT_DIGITS = 15;
@@ -64,16 +66,13 @@ function dateOf(field: PlacedField, text: string, to: Reporter): string | null {
   if (/^0*$/.test(text)) {
     return null;
   }
+  const [, year, month, day] = DATE.exec(text) ?? [];
+  if (year !== undefined && isDay(Number(year), Number(month), Number(day))) {
+    return `${year}-${month}-${day}`;
+  }
   // Some programs write month/day/year, in a wider field.
-  const date = text
-    .replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")
-    .replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, "$3-$1-$2");
-  const time = Date.parse(date);
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-    !Number.isNaN(time) &&
-    new Date(time).toISOString().startsWith(date)
-    ? date
-    : invalid(field, text, "date", to);
+  const date = text.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, "$3-$1-$2");
+  return dayOf(date) === undefined ? invalid(field, text, "date", to) : date;
 }
 
 function booleanOf(field: PlacedField, text: string, to: Reporter): boolean | null {
