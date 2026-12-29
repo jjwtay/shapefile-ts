@@ -46,7 +46,9 @@ export interface AttributeOptions extends ErrorOptions {
   /**
    * The encoding of the text, such as `"windows-1251"` or `"cp850"`, whatever the
    * files say. Without it, the `.cpg` tells, then the header of the `.dbf`. When
-   * nothing does, it is UTF-8 if all text can be, and Windows-1252 otherwise.
+   * nothing does, it is UTF-8 if all text can be, an encoding of Cyrillic or
+   * Greek if the text clearly is that, and Windows-1252 otherwise. `openShapefile`
+   * does not look for Cyrillic and Greek.
    */
   readonly encoding?: string;
   /**

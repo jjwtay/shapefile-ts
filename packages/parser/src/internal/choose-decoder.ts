@@ -3,6 +3,7 @@ import { type DbfLayout, endOfText } from "./dbf-header.js";
 import { bytesOf } from "./bytes.js";
 import { type Decoder, decoderOf } from "./decoder.js";
 import { encodingOfLanguage, encodingOfName } from "./encoding-names.js";
+import { guessAlphabet } from "./guess-alphabet.js";
 import { attempt, type Reporter } from "./reporter.js";
 import { decodeText } from "./text.js";
 import { utf8End } from "./utf8.js";
@@ -82,6 +83,19 @@ function lookAtText(
   return { isAscii, isUtf8: true };
 }
 
+/** All text of the file. */
+function* allText(
+  bytes: Uint8Array,
+  layout: DbfLayout,
+  rowCount: number,
+  memos: Iterable<Uint8Array>,
+): Generator<Uint8Array> {
+  for (const [start, end] of textsOf(bytes, layout, rowCount)) {
+    yield bytes.subarray(start, end);
+  }
+  yield* memos;
+}
+
 /** The decoder that the options or the files name. */
 export function namedDecoder(
   { encoding, cpg }: ReadDbfOptions,
@@ -130,7 +144,9 @@ export function chooseDecoder(
     return named;
   }
   const { isAscii, isUtf8 } = lookAtText(bytes, layout, rowCount, memos());
-  const name = isUtf8 ? UTF8 : FALLBACK;
+  const name = isUtf8
+    ? UTF8
+    : (guessAlphabet(allText(bytes, layout, rowCount, memos())) ?? FALLBACK);
   if (!isAscii) {
     to.report("guessedEncoding", `Nothing says which encoding the text has. It is read as ${name}`);
   }

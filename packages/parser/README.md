@@ -145,7 +145,7 @@ const roads = await openShapefile(sources, { requests: { maxGap: 65_536, atOnce:
 
 ### Encodings without a `.cpg`
 
-`readShapefile` looks at all of the text to guess the encoding when no file names it. That is not possible here, so each value is UTF-8 when it can be, and Windows-1252 otherwise. `encoding` is left out then.
+`readShapefile` looks at all of the text to guess the encoding when no file names it. That is not possible here, so each value is UTF-8 when it can be, and Windows-1252 otherwise. `encoding` is left out then. Cyrillic and Greek are not guessed here, so the same file can have other text than with `readShapefile`. Give the option `encoding` for those.
 
 ## Write shapefiles
 
@@ -234,7 +234,13 @@ An empty value is `null`. Fields of other types, such as pictures, are left out 
 
 ### Encodings
 
-The text is read in the encoding of the option `encoding`, else in that of the `.cpg`, else in that of the header of the `.dbf`. When none tells, it is UTF-8 if all text can be that, and Windows-1252 otherwise. That is a guess, and is reported as `guessedEncoding`.
+The text is read in the encoding of the option `encoding`, else in that of the `.cpg`, else in that of the header of the `.dbf`. When none tells, it is guessed, and reported as `guessedEncoding`:
+
+1. UTF-8, if all text can be that.
+2. Windows-1251, CP866, KOI8-R or Windows-1253, if the text is clearly Cyrillic or Greek. That takes at least two different words of three letters or more.
+3. Windows-1252 otherwise. Encodings of Latin are not told apart, since the same bytes are `São` in one and `Săo` in another. Text in Hebrew, Arabic, Chinese, Japanese or Korean is not guessed either.
+
+`encoding` of the result says which one it is. Give the option `encoding` when you know it. GDAL does not guess, and gives such text as it is.
 
 Everything that `TextDecoder` reads works, and so do the code pages of DOS that it lacks, such as 437 and 850.
 
