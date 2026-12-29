@@ -1,5 +1,11 @@
 # @shapefile-ts/parser
 
+## 0.8.0
+
+### Minor Changes
+
+- 0c2dc81: Leave out the records of an open shapefile that you have already, with the option `without` of `records`. Nothing is read of them.
+
 ## 0.7.0
 
 ### Minor Changes
