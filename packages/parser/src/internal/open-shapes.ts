@@ -4,7 +4,7 @@ import type { Box, Project, Shape, ShpHeader } from "../types.js";
 import { BOUNDS_BYTES, boundsOf, touches } from "./bounds.js";
 import { viewOf } from "./bytes.js";
 import { HEADER_BYTES, readHeader } from "./header.js";
-import { type Piece, readPieces } from "./pieces.js";
+import { type Piece, readPieces, type Requests } from "./pieces.js";
 import { searchTree } from "./quadtree.js";
 import { sbnSearch, type SearchIndex } from "./sbn.js";
 import { rangeOf } from "./range.js";
@@ -92,7 +92,7 @@ function recordsOf(source: IndexSource, first: RecordIndex) {
         offset,
         length: Math.min(length, most),
       }));
-      for await (const group of readPieces(source.shp, wanted, signal)) {
+      for await (const group of readPieces(source.shp, wanted, signal, source.requests)) {
         for (const bytes of group) {
           const piece = pieces[i];
           if (piece === undefined || (!isSure && !isRecord(viewOf(bytes), rest[i] ?? 0, piece))) {
@@ -115,14 +115,14 @@ function recordsOf(source: IndexSource, first: RecordIndex) {
 }
 
 /** The indexes that tell which records are where, in the order in which they are tried. */
-function searchesOf({ qix, sbn }: ShapefileSources): Map<string, SearchIndex> {
+function searchesOf({ qix, sbn }: ShapefileSources, requests: Requests): Map<string, SearchIndex> {
   const searches = new Map<string, SearchIndex>();
   if (qix !== undefined) {
     const read = rangeOf(qix);
     searches.set("qix", (box, count, signal) => searchTree(read, box, count, signal));
   }
   if (sbn !== undefined) {
-    searches.set("sbn", sbnSearch(rangeOf(sbn)));
+    searches.set("sbn", sbnSearch(rangeOf(sbn), requests));
   }
   return searches;
 }
@@ -131,16 +131,17 @@ function searchesOf({ qix, sbn }: ShapefileSources): Map<string, SearchIndex> {
 export async function openShapes(
   sources: ShapefileSources & { readonly shp: RangeSource },
   options: ErrorOptions,
+  requests: Requests,
 ): Promise<OpenShapes> {
   const shp = rangeOf(sources.shp);
   const file = reporter(options, "shp", 0);
   const { header, statedBytes } = readHeader(viewOf(await shp(0, HEADER_BYTES, null)), file);
   const shx = sources.shx === undefined ? undefined : rangeOf(sources.shx);
-  const source = { shp, shx, statedBytes, options };
+  const source = { shp, shx, statedBytes, options, requests };
   const index = await openIndex(source);
   const { count } = index;
   const read = recordsOf(source, index);
-  const indexes = searchesOf(sources);
+  const indexes = searchesOf(sources, requests);
 
   /** The boxes of the records, as far as they were needed. */
   const boxes: (Box | undefined)[] = [];

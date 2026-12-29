@@ -9,7 +9,9 @@ import {
   type ReadRange,
   readShapefile,
   ShapefileError,
+  type ShapefileRecord,
   type ShapefileReport,
+  type ShpRecord,
 } from "../src/index.js";
 import { dbf } from "./support/build-dbf.js";
 import { qix, shxOf } from "./support/build-index.js";
@@ -143,6 +145,31 @@ describe("openShapefile", () => {
     await expect(openShapefile(FILES, { fields: ["NONE"] })).rejects.toThrow(/NONE/);
   });
 
+  it("gives only the shapes, and reads nothing of the .dbf for them", async () => {
+    const table = counted(
+      dbf([["NAME", "C", 5]], [["a"], ["b"], ["c"], ["d"], ["e"]], { deleted: [1] }),
+    );
+    const open = await openShapefile({ ...FILES, dbf: table.read }, { isAttributes });
+    const { requests } = table.asked;
+    const records = await all(open.records({ attributes: false }));
+    expect(records).toEqual([
+      { number: 1, shape: { type: "point", x: 1, y: 1 } },
+      // Its row is deleted, which only the .dbf says.
+      { number: 2, shape: { type: "point", x: 2, y: 2 } },
+      { number: 3, shape: { type: "point", x: 3, y: 3 } },
+      { number: 4, shape: null },
+      { number: 5, shape: null },
+    ]);
+    expect(numbersOf(await all(open.records({ attributes: false, box: [2, 2, 3, 3] })))).toEqual([
+      2, 3,
+    ]);
+    expect(table.asked.requests).toBe(requests);
+    expectTypeOf(records).toEqualTypeOf<ShpRecord[]>();
+    expectTypeOf(await all(open.records({ attributes: true }))).toEqualTypeOf<
+      ShapefileRecord<Named>[]
+    >();
+  });
+
   it("guesses the encoding of each value when nothing names it", async () => {
     const table = dbf(
       [["NAME", "C", 5]],
@@ -203,6 +230,31 @@ describe("reading a part of a large file", () => {
     return { files, asked, sources };
   };
 
+  /** How many requests three records need that are 24 KB apart: each has about 6 KB. */
+  const requestsWith = async (maxGap?: number) => {
+    const { files, sources } = open();
+    const requests = maxGap === undefined ? {} : { maxGap };
+    const file = await openShapefile(sources, { requests });
+    expect(await all(file.records({ numbers: [1, 6, 11] }))).toHaveLength(3);
+    return files.shp.asked.requests - 1;
+  };
+  /** How many requests are made at the same time at most. */
+  const mostWith = async (atOnce?: number) => {
+    const { sources } = open();
+    let [now, most] = [0, 0];
+    const slow: ReadRange = async (...range) => {
+      now += 1;
+      most = Math.max(most, now);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      now -= 1;
+      return sources.shp(...range);
+    };
+    const requests = atOnce === undefined ? {} : { atOnce };
+    const file = await openShapefile({ ...sources, shp: slow }, { requests });
+    await all(file.records({ numbers: Array.from({ length: 12 }, (_, i) => 1 + 100 * i) }));
+    return most;
+  };
+
   it("reads only the headers to open it", async () => {
     const { files, asked, sources } = open();
     expect((await openShapefile(sources)).count).toBe(COUNT);
@@ -231,6 +283,25 @@ describe("reading a part of a large file", () => {
     expect(await all(file.records({ numbers: [1, 2, 3, 4, 1000] }))).toHaveLength(5);
     expect(files.shp.asked.requests).toBe(1 + 2);
   });
+
+  it("joins requests across the gap that is asked for", async () => {
+    expect(await requestsWith()).toBe(3);
+    expect(await requestsWith(65_536)).toBe(1);
+    expect(await requestsWith(0)).toBe(3);
+  });
+
+  it("makes as many requests at once as it is asked to", async () => {
+    expect(await mostWith()).toBe(4);
+    expect(await mostWith(1)).toBe(1);
+    expect(await mostWith(9)).toBe(9);
+  });
+
+  it.each([{ maxGap: -1 }, { maxGap: NaN }, { atOnce: 0 }, { atOnce: 1.5 }])(
+    "refuses %j",
+    async (requests) => {
+      await expect(openShapefile({ shp: large }, { requests })).rejects.toThrow(RangeError);
+    },
+  );
 
   it("does not read on when it is stopped", async () => {
     const { files, sources } = open();

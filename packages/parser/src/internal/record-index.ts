@@ -2,7 +2,7 @@ import type { ErrorOptions } from "../report-types.js";
 import type { Signal } from "../open-types.js";
 import { viewOf } from "./bytes.js";
 import { HEADER_BYTES } from "./header.js";
-import { type Piece, readPieces } from "./pieces.js";
+import { type Piece, readPieces, type Requests } from "./pieces.js";
 import type { Read } from "./range.js";
 import { reporter } from "./reporter.js";
 import { walkShp } from "./walk-shp.js";
@@ -29,17 +29,18 @@ export interface IndexSource {
   /** The length of the `.shp` that its header states. */
   readonly statedBytes: number;
   readonly options: ErrorOptions;
+  readonly requests: Requests;
 }
 
 /** Reads entries of a `.shx`. Nothing for one that cannot be right. */
-function entriesOf(shx: Read, statedBytes: number): RecordIndex["find"] {
+function entriesOf(shx: Read, statedBytes: number, requests: Requests): RecordIndex["find"] {
   return async (numbers, signal) => {
     const pieces = numbers.map((number) => ({
       offset: HEADER_BYTES + ENTRY_BYTES * (number - 1),
       length: ENTRY_BYTES,
     }));
     const found: (Piece | undefined)[] = [];
-    for await (const group of readPieces(shx, pieces, signal)) {
+    for await (const group of readPieces(shx, pieces, signal, requests)) {
       for (const bytes of group) {
         if (bytes.length < ENTRY_BYTES) {
           found.push(undefined);
@@ -75,7 +76,7 @@ export async function walkedIndex(
 
 /** Uses the `.shx` when its last record ends where the `.shp` does, and else the `.shp`. */
 export async function openIndex(source: IndexSource): Promise<RecordIndex> {
-  const { shx, statedBytes, options } = source;
+  const { shx, statedBytes, options, requests } = source;
   const { report } = reporter(options, "shx", 0);
   if (shx === undefined) {
     report("missingIndex", "There is no .shx. Where the records are is found from the .shp");
@@ -84,7 +85,7 @@ export async function openIndex(source: IndexSource): Promise<RecordIndex> {
   const header = viewOf(await shx(0, HEADER_BYTES, null));
   if (header.byteLength === HEADER_BYTES && header.getInt32(0) === FILE_CODE) {
     const count = Math.floor((header.getInt32(24) * 2 - HEADER_BYTES) / ENTRY_BYTES);
-    const find = entriesOf(shx, statedBytes);
+    const find = entriesOf(shx, statedBytes, requests);
     const [last] = count > 0 ? await find([count], null) : [];
     const end = last === undefined ? HEADER_BYTES : last.offset + last.length;
     if (count >= 0 && end === statedBytes) {

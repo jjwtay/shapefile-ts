@@ -1,7 +1,7 @@
 /** The types of shapefiles that are read in parts. */
 import type { Attributes, DbfField } from "./dbf-types.js";
 import type { IsAttributes, ReadShapefileOptions, ShapefileRecord } from "./set-types.js";
-import type { Box, ShapeType } from "./types.js";
+import type { Box, ShapeType, ShpRecord } from "./types.js";
 
 /** The `AbortSignal` of the platform. */
 export type Signal = typeof globalThis extends { AbortSignal: { prototype: infer T } }
@@ -47,10 +47,32 @@ export interface ShapefileSources {
   readonly sbn?: RangeSource;
 }
 
+/**
+ * How the parts of a file are asked for. The defaults are for a disk and a near server.
+ * For one that takes long to answer, larger values are faster.
+ */
+export interface RequestOptions {
+  /**
+   * Parts with at most this many bytes between them come with one request, which reads
+   * those bytes too.
+   *
+   * @defaultValue `16384`
+   */
+  readonly maxGap?: number;
+  /**
+   * How many requests for the same file can be made at the same time.
+   *
+   * @defaultValue `4`
+   */
+  readonly atOnce?: number;
+}
+
 /** How {@link openShapefile} reads. */
 export interface OpenShapefileOptions extends ReadShapefileOptions {
   /** The names of the fields to read. All of them without it. */
   readonly fields?: readonly string[];
+  /** How the parts of the files are asked for. */
+  readonly requests?: RequestOptions;
 }
 
 /** Which records to read. */
@@ -63,6 +85,14 @@ export interface RecordsOptions {
   readonly box?: Box;
   /** Only those with these numbers, in this order. */
   readonly numbers?: Iterable<number>;
+  /**
+   * `false` gives only the shapes, and reads nothing of the `.dbf`. That is less to read,
+   * such as for drawing. Only the `.dbf` says which records are deleted, so those are among
+   * them, and `isAttributes` is not asked.
+   *
+   * @defaultValue `true`
+   */
+  readonly attributes?: boolean;
   /** Stops the reading. The iteration then throws the reason of the signal. */
   readonly signal?: Signal;
 }
@@ -84,8 +114,12 @@ export interface OpenShapefile<A extends Attributes = Attributes> {
   readonly encoding?: string;
   /** The coordinate system in WKT, from the `.prj`. */
   readonly prj?: string;
+  /** Reads only shapes one after the other, while you iterate. */
+  records(options: RecordsOptions & { readonly attributes: false }): AsyncIterable<ShpRecord>;
   /** Reads records one after the other, while you iterate. */
-  records(options?: RecordsOptions): AsyncIterable<ShapefileRecord<A>>;
+  records(
+    options?: RecordsOptions & { readonly attributes?: true },
+  ): AsyncIterable<ShapefileRecord<A>>;
   /** Reads one record by its number, from 1. `undefined` when there is none, or it is deleted. */
   record(
     number: number,
