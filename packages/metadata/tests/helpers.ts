@@ -11,7 +11,7 @@ export interface Fixture {
 }
 
 /** The real documents in a folder of the fixtures. */
-export function documentsIn(folder: "arcgis" | "fgdc"): readonly Fixture[] {
+export function documentsIn(folder: "arcgis" | "fgdc" | "iso"): readonly Fixture[] {
   const directory = new URL(`${folder}/`, FIXTURES);
   return readdirSync(directory).map((name) => ({
     name,
@@ -21,6 +21,11 @@ export function documentsIn(folder: "arcgis" | "fgdc"): readonly Fixture[] {
 
 export function fixture(path: string): Uint8Array {
   return readFileSync(new URL(path, FIXTURES));
+}
+
+/** `34.20` and `34.2` are the same number. */
+export function withPlainNumbers(line: string): string {
+  return line.replace(/ = (-?\d+\.\d+)$/, (_, digits: string) => ` = ${Number(digits)}`);
 }
 
 /** One line for each element, attribute and text, with where it is, in an order of its own. */

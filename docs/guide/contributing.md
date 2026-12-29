@@ -42,7 +42,7 @@ Files that break the rules are made by the tests, with `packages/parser/tests/su
 
 ## Generated code
 
-`npm run generate` writes `packages/metadata/src/generated/`: the types of FGDC from the schema in `schemas/`, and the parsers from the types. Those of ArcGIS are written by hand, in `packages/metadata/src/arcgis-types.ts`. `npm run generate:check`, a part of `npm run check`, fails when the generated code is out of date.
+`npm run generate` writes `packages/metadata/src/generated/`: the types of FGDC from the schema in `schemas/`, those of ISO 19139 from schemas that it downloads once, and the parsers from the types. Those of ArcGIS are written by hand, in `packages/metadata/src/arcgis-types.ts`. `npm run generate:check`, a part of `npm run check`, fails when the generated code is out of date.
 
 ## Releasing
 
