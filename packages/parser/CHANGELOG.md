@@ -1,5 +1,11 @@
 # @shapefile-ts/parser
 
+## 0.9.0
+
+### Minor Changes
+
+- 1fc4eae: Guess the encoding of Cyrillic and Greek text when no file names it: Windows-1251, CP866, KOI8-R or Windows-1253. It was read as Windows-1252 before, which `encoding: "windows-1252"` still does. `openShapefile` does not guess these.
+
 ## 0.8.1
 
 ### Patch Changes
