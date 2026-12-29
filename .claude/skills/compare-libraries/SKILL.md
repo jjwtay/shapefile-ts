@@ -27,6 +27,7 @@ node .claude/skills/compare-libraries/scripts/find.mjs
 ```
 
 - `compare.mjs` installs the newest versions, without their install scripts, and prints a summary and what changed since `previous.json`. Read `<library>.txt` in `results/` of the directory too: each has every case, and what was given in place of the right answer.
+- Look at the versions on the first line of the summary. After a release, npm can take some minutes to give the new one, and then the old one is compared.
 - `--local` builds the packages, which changes `dist/`. Do not run other checks of the repository meanwhile.
 - Something that FAILED was not compared. Find out why before you report. When a library changed its functions, fix its file in `scripts/tools/`. To run one part again, copy the scripts to the directory and run there, for example, `SHAPEFILE_PACKAGES=<repository>/packages node judge.mjs shpjs "rings"`, with a name in `tools.mjs` and a part of a title.
 - An "unlisted" library goes in `libraries.json`: in `leftOut` with a reason, or in `compared`, and then also in `scripts/tools/`, `scripts/tools.mjs`, `READERS` or `TOOLS` in `compare.mjs`, and `size.mjs`. Compare what is maintained or used, and reads or writes shapefiles or their tables. Leave out forks, plugins, applications and what runs a GDAL that is installed.

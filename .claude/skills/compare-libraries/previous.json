@@ -3,9 +3,9 @@
   "node": "v24.11.1",
   "ours": "published",
   "versions": {
-    "@shapefile-ts/parser": "0.8.0",
-    "@shapefile-ts/geojson": "0.8.0",
-    "@shapefile-ts/zip-adapter-fflate": "0.8.0",
+    "@shapefile-ts/parser": "0.8.1",
+    "@shapefile-ts/geojson": "0.8.1",
+    "@shapefile-ts/zip-adapter-fflate": "0.8.1",
     "shpjs": "6.2.0",
     "shapefile": "0.6.6",
     "@loaders.gl/geospatial": "5.0.11",
@@ -1253,13 +1253,13 @@
     }
   },
   "size": {
-    "shapefile-ts, shapes and attributes": 9826,
-    "shapefile-ts, to GeoJSON": 11604,
-    "shapefile-ts, zips to GeoJSON": 20573,
-    "shapefile-ts, only a part": 13467,
-    "shapefile-ts, from GeoJSON to a zip": 17647,
-    "shapefile-ts, all of these": 32597,
-    "shapefile-ts, only a table": 7185,
+    "shapefile-ts, shapes and attributes": 10083,
+    "shapefile-ts, to GeoJSON": 11888,
+    "shapefile-ts, zips to GeoJSON": 20877,
+    "shapefile-ts, only a part": 13721,
+    "shapefile-ts, from GeoJSON to a zip": 17703,
+    "shapefile-ts, all of these": 32883,
+    "shapefile-ts, only a table": 7442,
     "shpjs, zips to GeoJSON, with proj4": 38167,
     "shapefile, to GeoJSON": 2584,
     "loaders.gl, to GeoJSON": 194785,
@@ -1274,151 +1274,151 @@
   "speed": {
     "shapefile-ts": {
       "points": {
-        "median": 192,
-        "best": 182,
+        "median": 98,
+        "best": 80,
         "isComplete": true
       },
       "polygons": {
-        "median": 47,
-        "best": 41,
+        "median": 45,
+        "best": 38,
         "isComplete": true
       },
       "points, typed arrays": {
-        "median": 143,
-        "best": 138,
+        "median": 67,
+        "best": 62,
         "isComplete": true
       },
       "polygons, typed arrays": {
-        "median": 20,
-        "best": 18,
+        "median": 15,
+        "best": 13,
         "isComplete": true
       },
       "write": {
         "median": 19,
-        "best": 18,
+        "best": 17,
         "isComplete": true
       }
     },
     "shpjs": {
       "points": {
-        "median": 390,
-        "best": 336,
+        "median": 408,
+        "best": 371,
         "isComplete": true
       },
       "polygons": {
-        "median": 41,
+        "median": 42,
         "best": 22,
         "isComplete": true
       }
     },
     "shapefile": {
       "points": {
-        "median": 330,
-        "best": 329,
+        "median": 364,
+        "best": 358,
         "isComplete": true
       },
       "polygons": {
-        "median": 32,
-        "best": 28,
+        "median": 36,
+        "best": 31,
         "isComplete": true
       }
     },
     "loaders.gl": {
       "points": {
-        "median": 123,
-        "best": 112,
+        "median": 147,
+        "best": 132,
         "isComplete": true
       },
       "polygons": {
-        "median": 78,
-        "best": 68,
+        "median": 96,
+        "best": 75,
         "isComplete": true
       }
     },
     "mapshaper": {
       "points": {
-        "median": 278,
-        "best": 267,
+        "median": 285,
+        "best": 270,
         "isComplete": true
       },
       "polygons": {
-        "median": 301,
-        "best": 284,
+        "median": 297,
+        "best": 286,
         "isComplete": true
       },
       "write": {
         "median": 26,
-        "best": 21,
+        "best": 22,
         "isComplete": true
       }
     },
     "rodeo": {
       "points": {
-        "median": 75,
-        "best": 57,
+        "median": 80,
+        "best": 76,
         "isComplete": true
       },
       "polygons": {
-        "median": 52,
-        "best": 39,
+        "median": 51,
+        "best": 32,
         "isComplete": true
       },
       "write": {
-        "median": 35,
-        "best": 33,
+        "median": 37,
+        "best": 34,
         "isComplete": true
       }
     },
     "ts-shapefile": {
       "points": {
-        "median": 163,
-        "best": 160,
+        "median": 160,
+        "best": 154,
         "isComplete": true
       },
       "polygons": {
-        "median": 64,
-        "best": 49,
+        "median": 65,
+        "best": 51,
         "isComplete": true
       }
     },
     "shapefile-wasm": {
       "points": {
-        "median": 321,
+        "median": 327,
         "best": 294,
         "isComplete": true
       },
       "polygons": {
-        "median": 165,
-        "best": 156,
+        "median": 178,
+        "best": 162,
         "isComplete": true
       },
       "write": {
-        "median": 88,
-        "best": 85,
+        "median": 87,
+        "best": 84,
         "isComplete": true
       }
     },
     "shp-kit": {
       "points": {
-        "median": 212,
-        "best": 204,
+        "median": 216,
+        "best": 215,
         "isComplete": true
       },
       "polygons": {
-        "median": 34,
-        "best": 24,
+        "median": 32,
+        "best": 23,
         "isComplete": true
       },
       "write": {
-        "median": 802,
+        "median": 844,
         "best": 791,
         "isComplete": true
       }
     },
     "shp-write": {
       "write": {
-        "median": 38,
-        "best": 35,
+        "median": 37,
+        "best": 33,
         "isComplete": true
       }
     }
