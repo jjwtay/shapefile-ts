@@ -1,5 +1,12 @@
 # @shapefile-ts/parser
 
+## 0.8.1
+
+### Patch Changes
+
+- d787f79: Read the dates of a `.dbf` faster.
+- dae972b: Read the text and the rows of a `.dbf` faster.
+
 ## 0.8.0
 
 ### Minor Changes
