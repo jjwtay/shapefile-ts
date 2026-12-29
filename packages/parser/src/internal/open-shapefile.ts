@@ -165,16 +165,21 @@ export async function openShapefile<A extends Attributes>(
   }
 
   /** The records that are asked for, in lists. */
-  async function* wantedOf({ box, numbers, signal }: RecordsOptions): AsyncGenerator<Asked> {
+  async function* wantedOf({
+    box,
+    numbers,
+    without = () => false,
+    signal,
+  }: RecordsOptions): AsyncGenerator<Asked> {
     if (box === undefined) {
       for (const batch of batchesOf(numbers ?? upTo(count), count)) {
-        yield { numbers: batch };
+        yield { numbers: batch.filter((number) => !without(number)) };
       }
       return;
     }
     checkBox(box);
     if (shapes !== undefined) {
-      yield* shapes.within(box, numbers && [...numbers], signal ?? null);
+      yield* shapes.within(box, { only: numbers && [...numbers], without }, signal ?? null);
     }
   }
 

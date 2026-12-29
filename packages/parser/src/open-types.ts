@@ -86,6 +86,11 @@ export interface RecordsOptions {
   /** Only those with these numbers, in this order. */
   readonly numbers?: Iterable<number>;
   /**
+   * Leaves out the records for whose number it says `true`, without reading them. For those
+   * that you have already, such as when a map has moved a little.
+   */
+  readonly without?: (number: number) => boolean;
+  /**
    * `false` gives only the shapes, and reads nothing of the `.dbf`. That is less to read,
    * such as for drawing. Only the `.dbf` says which records are deleted, so those are among
    * them, and `isAttributes` is not asked.

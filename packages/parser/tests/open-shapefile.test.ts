@@ -321,6 +321,28 @@ describe("reading a part of a large file", () => {
     },
   );
 
+  it.each([true, false])("does not read what is there already, with a .qix: %s", async (tree) => {
+    const { files, sources } = open(tree);
+    const file = await openShapefile(sources);
+    const known = new Set<number>();
+    const without = (number: number) => known.has(number);
+    const box = [100, 0, 300, 1] as const;
+    for await (const { number } of file.records({ box, without })) {
+      known.add(number);
+    }
+    expect(known.size).toBe(201);
+    const before = files.shp.asked.bytes;
+    expect(await all(file.records({ box, without }))).toEqual([]);
+    expect(files.shp.asked.bytes).toBe(before);
+    // Only the one beside them is new.
+    const more = [100, 0, 301, 1] as const;
+    expect(numbersOf(await all(file.records({ box: more, without })))).toEqual([302]);
+    expect(files.shp.asked.bytes - before).toBeLessThan(tree ? 200_000 : 10_000);
+    const numbers = [302, 303, 301];
+    expect(numbersOf(await all(file.records({ numbers, without })))).toEqual([302, 303]);
+    expect((await all(file.records({ without })))[0]?.number).toBe(1);
+  });
+
   it("does not read a large record that is not in the box", async () => {
     const far = Array.from({ length: 10_000 }, () => corners(50)).flat();
     const file = shp(5, [boxed(corners(0), 0), boxed(far, 50), boxed(corners(1), 1)]);
