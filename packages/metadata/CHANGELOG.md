@@ -1,5 +1,11 @@
 # @shapefile-ts/metadata
 
+## 0.6.0
+
+### Minor Changes
+
+- d96ae65: Read and write metadata in ISO 19139 with `parseIsoMetadata` and `buildIsoMetadata`, and its catalog of fields, ISO 19110, with `parseIsoFeatureCatalogue` and `buildIsoFeatureCatalogue`. The entry point `@shapefile-ts/metadata/iso` has them with the types of all parts.
+
 ## 0.5.0
 
 ### Minor Changes
