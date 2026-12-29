@@ -48,11 +48,14 @@ export interface OpenShapes {
   ) => AsyncGenerator<Shape | null>;
   /**
    * The shapes whose box touches this one, in lists of about {@link BATCH}. With `only`, those
-   * of them that are in it, in its order.
+   * of them that are in it, in its order. Nothing is read of those that are left out.
    */
   readonly within: (
     box: Box,
-    only: readonly number[] | undefined,
+    which: {
+      readonly only: readonly number[] | undefined;
+      readonly without: (number: number) => boolean;
+    },
     signal: Signal | null,
   ) => AsyncGenerator<FoundShapes>;
 }
@@ -219,10 +222,11 @@ export async function openShapes(
         await reading.return(undefined);
       }
     },
-    async *within(box, only, signal) {
+    async *within(box, { only, without }, signal) {
       const near = await candidates(box, signal);
       const isNear = only === undefined ? undefined : new Set(near);
-      const asked = only?.filter((number) => isNear?.has(number)) ?? near;
+      const all = only?.filter((number) => isNear?.has(number)) ?? near;
+      const asked = all.filter((number) => !without(number));
       const isIn = (number: number): boolean => {
         const bounds = boxes[number];
         return bounds !== undefined && touches(box, bounds);

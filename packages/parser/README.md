@@ -92,6 +92,7 @@ const [roads] = await openShapefiles(input.files ?? []);
 - **`box`:** only the records whose box touches it, in the coordinates of the file, before `project`. A box is larger than its shape, so some shapes only come near.
 - **`numbers`:** only these records, in this order.
 - **`attributes: false`:** only the shapes. Nothing of the `.dbf` is read then, which can be larger than the `.shp`. Only the `.dbf` says which records are deleted, so those are among them.
+- **`without`:** a function that says for which numbers nothing is read or given. A map that keeps its shapes reads only the new ones with it when it is moved.
 - **`signal`:** an `AbortSignal` that stops the reading. To leave the loop with `break` stops it too.
 
 The option `fields` of `openShapefile` names the fields to read, and the others are those of `readShapefile`.
