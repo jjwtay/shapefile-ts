@@ -1,4 +1,7 @@
-# shapefile-ts
+<h1 align="center">
+  <!-- One image with its own background: a <picture> follows the color scheme of the system, which can differ from the theme of GitHub. -->
+  <img src="docs/public/logo-banner.svg" alt="shapefile-ts" height="120">
+</h1>
 
 Shapefiles for TypeScript, in browsers, workers and Node.js.
 

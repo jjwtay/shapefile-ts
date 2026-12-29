@@ -5,6 +5,9 @@ hero:
   name: shapefile-ts
   text: Shapefiles for TypeScript
   tagline: Shapes, attributes and zips, read in browsers, workers and Node.js, and converted to GeoJSON.
+  image:
+    src: /logo.svg
+    alt: The logo of shapefile-ts, a file with the shape of a polygon on it
   actions:
     - theme: brand
       text: Introduction
