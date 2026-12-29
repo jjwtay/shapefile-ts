@@ -10,21 +10,34 @@ import { geometryOf } from "./geometry.js";
 
 /** Files in degrees can be a little beyond 180 and 90, from rounding. */
 const TOLERANCE = 0.001;
+/** What a property is that was assigned. */
+const PLAIN = { configurable: true, enumerable: true, writable: true };
 
 /** Whether the values are those of `A` once each `bigint` is text, which they are by then. */
 function isJson<A extends Attributes>(
   values: Readonly<Record<string, unknown>>,
 ): values is JsonAttributes<A> {
-  return Object.values(values).every((value) => typeof value !== "bigint");
+  for (const name in values) {
+    if (typeof values[name] === "bigint") {
+      return false;
+    }
+  }
+  return true;
 }
 
 function propertiesOf<A extends Attributes>(attributes: A): JsonAttributes<A> {
-  const values = Object.fromEntries(
-    Object.entries(attributes).map(([name, value]) => [
-      name,
-      typeof value === "bigint" ? String(value) : value,
-    ]),
-  );
+  // Assigned, since a list of pairs for each record is slow.
+  const values: Record<string, unknown> = {};
+  for (const name of Object.keys(attributes)) {
+    const attribute = attributes[name];
+    const value = typeof attribute === "bigint" ? String(attribute) : attribute;
+    if (name === "__proto__") {
+      // Assigning it would set the prototype.
+      Object.defineProperty(values, name, { value, ...PLAIN });
+    } else {
+      values[name] = value;
+    }
+  }
   if (!isJson<A>(values)) {
     throw new TypeError("An attribute is not a value of JSON");
   }
