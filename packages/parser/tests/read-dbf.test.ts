@@ -106,6 +106,22 @@ describe("values", () => {
     });
   });
 
+  it("of dates are days that exist, also in leap years", () => {
+    const days = ["20240229", "20000229", "19000229", "20230229", "20260431", "20261231"];
+    const { values, reasons } = column(["A", "D", 8], [...days, "20260001", "20260100"]);
+    expect(values).toEqual([
+      "2024-02-29",
+      "2000-02-29",
+      null,
+      null,
+      null,
+      "2026-12-31",
+      null,
+      null,
+    ]);
+    expect(reasons).toHaveLength(5);
+  });
+
   it("of dates may be written as in the United States, in a wider field", () => {
     expect(column(["A", "D", 23], ["04/25/1989", "13/01/2000"])).toEqual({
       values: ["1989-04-25", null],
