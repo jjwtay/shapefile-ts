@@ -174,7 +174,7 @@ What this means:
 
 ## What needs care
 
-- **Encoding is the most common complaint about shapefiles.** The language byte is 0 in all three files that were looked at, and only the `.cpg` tells. Without either, it is UTF-8 if the bytes are valid, then an encoding of Cyrillic or Greek if the text clearly is that, then Windows-1252, with a report. Encodings of Latin are not told apart. `openShapefile` cannot look at all text, so it only knows the first and the last.
+- **Encoding is the most common complaint about shapefiles.** The language byte is 0 in all three files that were looked at, and only the `.cpg` tells. Without either, it is UTF-8 if the bytes are valid, then an encoding of Cyrillic or Greek if the text clearly is that, then Windows-1252, with a report. Encodings of Latin are not told apart. `openShapefile` cannot look at all text. It looks for Cyrillic and Greek in the first 64 KB, which come with the header, and otherwise chooses between the first and the last for each value.
 - **Records are matched by position.** A deleted row or a Null shape must not move the attributes of the next one.
 - **A `.shx` can be wrong** when a program edited the `.shp`. Offsets are checked against the record's own header.
 - **A box is x first,** as west, south, east and north, whatever the `.prj` says.

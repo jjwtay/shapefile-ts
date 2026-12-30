@@ -1,7 +1,7 @@
 import type { AttributeOptions, Attributes, DbfField, DbfRecord } from "../dbf-types.js";
 import type { OpenShapefileOptions, RangeSource, Signal } from "../open-types.js";
 import { viewOf } from "./bytes.js";
-import { guessingDecoder, namedDecoder } from "./choose-decoder.js";
+import { alphabetDecoder, guessingDecoder, namedDecoder } from "./choose-decoder.js";
 import { type PlacedField, readFields, readLayout } from "./dbf-header.js";
 import { readPieces, type Requests } from "./pieces.js";
 import { rangeOf } from "./range.js";
@@ -9,6 +9,12 @@ import { blockOf } from "./dbf-value.js";
 import { memoReader } from "./memo.js";
 import { checkMemos, fieldOf, isMemo, rowReader } from "./read-dbf.js";
 import { attempt, reporter } from "./reporter.js";
+
+/**
+ * Where the part ends that is read at first, when nothing names the encoding. An
+ * application can have loaded this much already, so it is counted from the start of the file.
+ */
+const START_BYTES = 65_536;
 
 /** The rows of a `.dbf` that is read in parts. */
 export interface OpenTable {
@@ -36,7 +42,10 @@ function chosen(
   return names === undefined ? fields : fields.filter(({ name }) => names.includes(name));
 }
 
-/** Opens a `.dbf`. Reads only its header. */
+/**
+ * Opens a `.dbf`. Reads only its header, and the first rows with it when they are
+ * needed to guess the encoding.
+ */
 export async function openTable(
   sources: { readonly dbf: RangeSource; readonly dbt?: RangeSource; readonly fpt?: RangeSource },
   cpg: Uint8Array | undefined,
@@ -47,14 +56,18 @@ export async function openTable(
   const file = reporter(options, "dbf", 0);
   const start = await read(0, 32, null);
   const headerBytes = start.length < 32 ? 0 : viewOf(start).getUint16(8, true);
-  const header = headerBytes > 32 ? await read(0, headerBytes, null) : start;
-  const layout = readLayout(viewOf(header), file);
-  const { rowCount: count, rowBytes, language } = layout;
   const named = attempt(options, () =>
-    namedDecoder({ ...options, ...(cpg !== undefined && { cpg }) }, language, file),
+    namedDecoder({ ...options, ...(cpg !== undefined && { cpg }) }, start[29] ?? 0, file),
   );
+  const first =
+    headerBytes > 32 ? await read(0, named === undefined ? START_BYTES : headerBytes, null) : start;
+  const header = first.subarray(0, headerBytes);
+  const layout = readLayout(viewOf(header), file);
+  const { rowCount: count, rowBytes } = layout;
+  // The names of the fields are read with it too, so it cannot be chosen later.
+  const decided = named ?? alphabetDecoder(first, layout, file);
   const decoder =
-    named ??
+    decided ??
     guessingDecoder(() =>
       file.report(
         "guessedEncoding",
@@ -86,7 +99,7 @@ export async function openTable(
   return {
     count,
     fields: fields.map(fieldOf),
-    encoding: named?.encoding,
+    encoding: decided?.encoding,
     empty,
     async *rows(numbers, signal) {
       const pieces = numbers.map((number) => ({
