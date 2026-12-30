@@ -113,8 +113,9 @@ export interface OpenShapefile<A extends Attributes = Attributes> {
   /** The fields that are read. */
   readonly fields: readonly DbfField[];
   /**
-   * The encoding of the text. Left out when nothing names it. Then each value is
-   * UTF-8 when it can be, and Windows-1252 otherwise.
+   * The encoding of the text. When nothing names it, it is a guess if the first
+   * 64 KB of the `.dbf` are clearly Cyrillic or Greek, and left out otherwise. Then
+   * each value is UTF-8 when it can be, and Windows-1252 otherwise.
    */
   readonly encoding?: string;
   /** The coordinate system in WKT, from the `.prj`. */

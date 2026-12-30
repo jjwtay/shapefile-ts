@@ -62,7 +62,8 @@ function* upTo(count: number): Generator<number> {
 
 /**
  * Opens a shapefile to read only a part of it: some records, or those in a box.
- * Opening reads the headers, and everything else is read when it is asked for.
+ * Opening reads the headers, and everything else is read when it is asked for. When
+ * nothing names the encoding of the text, it also reads the first 64 KB of the `.dbf`.
  *
  * The files can be bytes, a `Blob` or `File`, or functions that read a range, such
  * as from a server that answers range requests. A zip has to be unpacked first.

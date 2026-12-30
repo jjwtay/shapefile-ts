@@ -21,6 +21,19 @@ export const latin = (text: string): Uint8Array =>
 
 export const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
 
+/** Text as bytes in an encoding with one byte for each character. */
+export function bytesIn(encoding: string, text: string): Uint8Array {
+  const decoder = new TextDecoder(encoding);
+  const characters = Array.from({ length: 256 }, (_, byte) => decoder.decode(Uint8Array.of(byte)));
+  return Uint8Array.from(text, (character) => {
+    const byte = characters.indexOf(character);
+    if (byte === -1) {
+      throw new Error(`${encoding} does not have ${character}`);
+    }
+    return byte;
+  });
+}
+
 /** A file with these rows. A value that is shorter than its field is filled with spaces. */
 export function dbf(
   fields: readonly FieldSpec[],

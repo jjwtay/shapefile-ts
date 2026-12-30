@@ -145,7 +145,12 @@ const roads = await openShapefile(sources, { requests: { maxGap: 65_536, atOnce:
 
 ### Encodings without a `.cpg`
 
-`readShapefile` looks at all of the text to guess the encoding when no file names it. That is not possible here, so each value is UTF-8 when it can be, and Windows-1252 otherwise. `encoding` is left out then. Cyrillic and Greek are not guessed here, so the same file can have other text than with `readShapefile`. Give the option `encoding` for those.
+`readShapefile` looks at all of the text to [guess the encoding](#encodings) when no file names it. `openShapefile` looks at the first 64 KB of the `.dbf`, which come with the request for its header:
+
+- **When they are clearly Cyrillic or Greek,** the whole file is read in that encoding: the names of the fields, all rows and the memos. `encoding` says which one it is.
+- **Otherwise,** each value is UTF-8 when it can be, and Windows-1252 if not. `encoding` is left out then.
+
+So a file whose first Cyrillic or Greek text comes later has other text than with `readShapefile`. The same is true when such text is only in the memos, which are in a file of their own. Give the option `encoding` for those. When it or a file names the encoding, only the header is read.
 
 ## Write shapefiles
 

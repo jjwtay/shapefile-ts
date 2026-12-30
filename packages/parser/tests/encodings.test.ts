@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { readDbf, type ReadDbfOptions, type ShapefileReport } from "../src/index.js";
-import { dbf, latin, utf8 } from "./support/build-dbf.js";
+import { bytesIn, dbf, latin, utf8 } from "./support/build-dbf.js";
 
 /** The text of a file with one value, its encoding, and what was reported. */
 function read(value: Uint8Array, options: ReadDbfOptions = {}, language = 0) {
@@ -69,19 +69,6 @@ describe("the encoding", () => {
     expect(readDbf(file, { cpg: "UTF-8" }).fields[0]?.name).toBe("größe");
   });
 });
-
-/** Text as bytes in an encoding with one byte for each character. */
-function bytesIn(encoding: string, text: string): Uint8Array {
-  const decoder = new TextDecoder(encoding);
-  const characters = Array.from({ length: 256 }, (_, byte) => decoder.decode(Uint8Array.of(byte)));
-  return Uint8Array.from(text, (character) => {
-    const byte = characters.indexOf(character);
-    if (byte === -1) {
-      throw new Error(`${encoding} does not have ${character}`);
-    }
-    return byte;
-  });
-}
 
 /** What a table with these values is read as, when nothing says which encoding it has. */
 function guess(encoding: string, texts: readonly string[], options: ReadDbfOptions = {}) {

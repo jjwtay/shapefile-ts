@@ -96,6 +96,11 @@ function* allText(
   yield* memos;
 }
 
+/** Tells that the encoding of all text is a guess. */
+function reportGuess({ report }: Reporter, name: string): void {
+  report("guessedEncoding", `Nothing says which encoding the text has. It is read as ${name}`);
+}
+
 /** The decoder that the options or the files name. */
 export function namedDecoder(
   { encoding, cpg }: ReadDbfOptions,
@@ -130,6 +135,28 @@ export function guessingDecoder(onGuess: () => void): Decoder {
   };
 }
 
+/**
+ * The decoder for a file of which only the start is there, when the names of the fields
+ * and the rows in it are clearly Cyrillic or Greek. Nothing when they are not.
+ */
+export function alphabetDecoder(
+  start: Uint8Array,
+  layout: DbfLayout,
+  to: Reporter,
+): Decoder | undefined {
+  const present = Math.floor((start.length - layout.headerBytes) / layout.rowBytes);
+  const rowCount = Math.min(layout.rowCount, present);
+  if (lookAtText(start, layout, rowCount, []).isUtf8) {
+    return undefined;
+  }
+  const name = guessAlphabet(allText(start, layout, rowCount, []));
+  if (name === undefined) {
+    return undefined;
+  }
+  reportGuess(to, name);
+  return need(name);
+}
+
 /** Finds the encoding of the text. `memos` gives those of the table. */
 export function chooseDecoder(
   bytes: Uint8Array,
@@ -148,7 +175,7 @@ export function chooseDecoder(
     ? UTF8
     : (guessAlphabet(allText(bytes, layout, rowCount, memos())) ?? FALLBACK);
   if (!isAscii) {
-    to.report("guessedEncoding", `Nothing says which encoding the text has. It is read as ${name}`);
+    reportGuess(to, name);
   }
   return need(name);
 }
