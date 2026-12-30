@@ -1,5 +1,12 @@
 # @shapefile-ts/zip-adapter-unzipit
 
+## 0.10.0
+
+### Patch Changes
+
+- Updated dependencies [6a70133]
+  - @shapefile-ts/parser@0.10.0
+
 ## 0.9.0
 
 ### Patch Changes
