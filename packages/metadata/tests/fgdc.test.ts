@@ -65,6 +65,16 @@ describe("parseFgdcMetadata", () => {
     expect(buildFgdcMetadata(metadata, saxAdapter)).toBe(xml);
   });
 
+  it("counts the domains of a field by their name in the path of a report", () => {
+    const paths: string[] = [];
+    parseFgdcMetadata(
+      '<metadata><eainfo><detailed><attr><attrdomv><edom><edomv>1</edomv></edom><udom>x</udom><edom><edomv Sync="TRUE">2</edomv></edom></attrdomv></attr></detailed></eainfo></metadata>',
+      saxAdapter,
+      { errors: "report", onReport: ({ path }) => paths.push(path) },
+    );
+    expect(paths).toEqual(["/metadata/eainfo/detailed[0]/attr[0]/attrdomv[0]/edom[1]/edomv/@Sync"]);
+  });
+
   it("rejects a value that does not fit, or leaves it out with a report", () => {
     const xml =
       "<metadata><idinfo><spdom><bounding><westbc>REQUIRED</westbc></bounding></spdom></idinfo></metadata>";
