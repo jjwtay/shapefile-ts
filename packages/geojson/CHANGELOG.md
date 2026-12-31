@@ -1,5 +1,11 @@
 # @shapefile-ts/geojson
 
+## 0.10.1
+
+### Patch Changes
+
+- @shapefile-ts/parser@0.10.1
+
 ## 0.10.0
 
 ### Patch Changes
